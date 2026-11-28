@@ -90,6 +90,96 @@ public class AppointmentServiceImplTest extends BaseServiceTest<Appointment, App
         return appointmentRepository;
     }
 
+    private void setSecondaryEntityID() {
+
+        Long ANOTHER_EMPLOYEE_ID = 1000L;
+        anotherEmployee.setEmployeeID(ANOTHER_EMPLOYEE_ID);
+        Long ANOTHER_BARBER_SERVICE_ID = 555L;
+        anotherBarberService.setBarbershopServiceID(ANOTHER_BARBER_SERVICE_ID);
+    }
+
+    private void syncDTOsIDs() {
+
+        creationDTO.setClientID(client.getClientID());
+        creationDTO.setBarberserviceID(barberService.getBarbershopServiceID());
+        creationDTO.setEmployeeID(employee.getEmployeeID());
+
+        updateDTO.setNewBarberserviceID(barberService.getBarbershopServiceID());
+        updateDTO.setNewEmployeeID(employee.getEmployeeID());
+    }
+
+    private void setAppointmentWithFactoryData() {
+
+        appointment.setClient(client);
+        appointment.setBarberservice(barberService);
+        appointment.setEmployee(employee);
+    }
+
+    private void setAnotherAppointmentWithFactoryData() {
+
+        anotherAppointment.setClient(client);
+        anotherAppointment.setBarberservice(barberService);
+        anotherAppointment.setEmployee(employee);
+    }
+
+    private void mockAllEntities() {
+
+        mockBasicSuccessfulScenario(clientRepository, client, barberServiceRepository, barberService, employeeRepository, employee);
+    }
+
+    private void verifyRegisterProcessSuccess() {
+
+        verifyValidatorCreationInteraction(validator);
+        verifyMapperCreationInteraction(mapper);
+        verifyThatEntityWasSaved();
+    }
+
+    private void verifyRegisterProcessFailure() {
+
+        verifyValidatorCreationInteraction(validator);
+        verifyMapperCreationNoInteractions(mapper);
+        verifyThatEntityWasNotSaved();
+    }
+
+    private void verifyUpdateProcessSuccess() {
+
+        verifyValidatorUpdateInteraction(validator);
+        verifyMapperUpdateInteraction(mapper);
+        verifyThatAppointmentWasUpdated(mapper);
+    }
+
+    private void verifyUpdateProcessFailure() {
+
+        verifyValidatorUpdateInteraction(validator);
+        verifyMapperUpdateNoInteractions(mapper);
+        verifyThatAppointmentWasNotUpdated(mapper);
+    }
+
+    private void verifyInfoDTOAssertions(AppointmentInfoDTO returnedInfo) {
+
+        assertNotNull(returnedInfo);
+
+        assertAll(
+                "Verificación de campos",
+                () -> assertEquals(client.getFirstName(), returnedInfo.getClientFirstName()),
+                () -> assertEquals(client.getLastName(), returnedInfo.getClientLastName()),
+                () -> assertEquals(employee.getFirstName(), returnedInfo.getEmployeeFirstName()),
+                () -> assertEquals(employee.getLastName(), returnedInfo.getEmployeeLastName()),
+                () -> assertEquals(barberService.getName(), returnedInfo.getServiceName()),
+                () -> assertEquals(appointment.getStartDateTime(), returnedInfo.getStartDateTime()),
+                () -> assertEquals(appointment.getEndDateTime(), returnedInfo.getEndDateTime())
+        );
+    }
+
+    private void verifyInfoDTOListAssertions(List<AppointmentInfoDTO> returnedList, AppointmentInfoDTO firstResult) {
+        assertAll("Verificación de campos",
+                () -> assertNotNull(returnedList),
+                () -> assertEquals(2, returnedList.size()),
+                () -> assertEquals(appointment.getStartDateTime(), firstResult.getStartDateTime()),
+                () -> assertEquals(appointment.getBarberservice().getName(), firstResult.getServiceName())
+        );
+    }
+
     @Nested
     @DisplayName("Creación de Turnos")
     class CreationTests {
@@ -467,95 +557,5 @@ public class AppointmentServiceImplTest extends BaseServiceTest<Appointment, App
 
             verifyUpdateProcessFailure();
         }
-    }
-
-    private void setSecondaryEntityID() {
-
-        Long ANOTHER_EMPLOYEE_ID = 1000L;
-        anotherEmployee.setEmployeeID(ANOTHER_EMPLOYEE_ID);
-        Long ANOTHER_BARBER_SERVICE_ID = 555L;
-        anotherBarberService.setBarbershopServiceID(ANOTHER_BARBER_SERVICE_ID);
-    }
-
-    private void syncDTOsIDs() {
-
-        creationDTO.setClientID(client.getClientID());
-        creationDTO.setBarberserviceID(barberService.getBarbershopServiceID());
-        creationDTO.setEmployeeID(employee.getEmployeeID());
-
-        updateDTO.setNewBarberserviceID(barberService.getBarbershopServiceID());
-        updateDTO.setNewEmployeeID(employee.getEmployeeID());
-    }
-
-    private void setAppointmentWithFactoryData() {
-
-        appointment.setClient(client);
-        appointment.setBarberservice(barberService);
-        appointment.setEmployee(employee);
-    }
-
-    private void setAnotherAppointmentWithFactoryData() {
-
-        anotherAppointment.setClient(client);
-        anotherAppointment.setBarberservice(barberService);
-        anotherAppointment.setEmployee(employee);
-    }
-
-    private void mockAllEntities() {
-
-        mockBasicSuccessfulScenario(clientRepository, client, barberServiceRepository, barberService, employeeRepository, employee);
-    }
-
-    private void verifyRegisterProcessSuccess() {
-
-        verifyValidatorCreationInteraction(validator);
-        verifyMapperCreationInteraction(mapper);
-        verifyThatEntityWasSaved();
-    }
-
-    private void verifyRegisterProcessFailure() {
-
-        verifyValidatorCreationInteraction(validator);
-        verifyMapperCreationNoInteractions(mapper);
-        verifyThatEntityWasNotSaved();
-    }
-
-    private void verifyUpdateProcessSuccess() {
-
-        verifyValidatorUpdateInteraction(validator);
-        verifyMapperUpdateInteraction(mapper);
-        verifyThatAppointmentWasUpdated(mapper);
-    }
-
-    private void verifyUpdateProcessFailure() {
-
-        verifyValidatorUpdateInteraction(validator);
-        verifyMapperUpdateNoInteractions(mapper);
-        verifyThatAppointmentWasNotUpdated(mapper);
-    }
-
-    private void verifyInfoDTOAssertions(AppointmentInfoDTO returnedInfo) {
-
-        assertNotNull(returnedInfo);
-
-        assertAll(
-                "Verificación de campos",
-                () -> assertEquals(client.getFirstName(), returnedInfo.getClientFirstName()),
-                () -> assertEquals(client.getLastName(), returnedInfo.getClientLastName()),
-                () -> assertEquals(employee.getFirstName(), returnedInfo.getEmployeeFirstName()),
-                () -> assertEquals(employee.getLastName(), returnedInfo.getEmployeeLastName()),
-                () -> assertEquals(barberService.getName(), returnedInfo.getServiceName()),
-                () -> assertEquals(appointment.getStartDateTime(), returnedInfo.getStartDateTime()),
-                () -> assertEquals(appointment.getEndDateTime(), returnedInfo.getEndDateTime())
-        );
-    }
-
-    private void verifyInfoDTOListAssertions(List<AppointmentInfoDTO> returnedList, AppointmentInfoDTO firstResult) {
-        assertAll("Verificación de campos",
-                () -> assertNotNull(returnedList),
-                () -> assertEquals(2, returnedList.size()),
-                () -> assertEquals(appointment.getStartDateTime(), firstResult.getStartDateTime()),
-                () -> assertEquals(appointment.getBarberservice().getName(), firstResult.getServiceName())
-        );
     }
 }
