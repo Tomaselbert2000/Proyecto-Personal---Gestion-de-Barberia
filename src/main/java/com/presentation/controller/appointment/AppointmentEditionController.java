@@ -45,27 +45,17 @@ import static com.presentation.support.view.VisibilityHelper.setNodeAsVisible;
 @Getter
 public class AppointmentEditionController extends BaseCrudFormController<AppointmentUpdateDTO, AppointmentInfoDTO> {
 
-    private BarberServiceInfoDTO barberServiceReference;
-    private EmployeeInfoDTO employeeReference;
-
     private final AppointmentService appointmentService;
     private final ViewRedirectionHelper viewRedirectionHelper;
-
-    public AppointmentEditionController(ApplicationContext applicationContext, AppointmentService appointmentService, ViewRedirectionHelper viewRedirectionHelper) {
-        super(applicationContext);
-        this.appointmentService = appointmentService;
-        this.viewRedirectionHelper = viewRedirectionHelper;
-    }
-
+    private BarberServiceInfoDTO barberServiceReference;
+    private EmployeeInfoDTO employeeReference;
     @FXML
     private AnchorPane anchorPane;
-
     @FXML
     private MFXButton
             backButton,
             restoreValuesButton,
             saveButton;
-
     @FXML
     private Label
             currentClientName,
@@ -79,34 +69,32 @@ public class AppointmentEditionController extends BaseCrudFormController<Appoint
             summaryEmployee,
             summaryDateTime,
             summaryPrice;
-
     @FXML
     private HBox currentStatusContainer;
-
     @FXML
     private ComboBox<BarberServiceInfoDTO> barberServiceSelector;
-
     @FXML
     private ComboBox<EmployeeInfoDTO> employeeSelector;
-
     @FXML
     private VBox
             serviceSelectionContainer,
             appointmentSummaryCard;
-
     @FXML
     private DatePicker dateSelector;
-
     @FXML
     private ComboBox<LocalTime>
             hourSelector,
             minuteSelector;
-
     @FXML
     private TextField appointmentNotes;
-
     @FXML
     private ComboBox<AppointmentStatus> statusSelector;
+
+    public AppointmentEditionController(ApplicationContext applicationContext, AppointmentService appointmentService, ViewRedirectionHelper viewRedirectionHelper) {
+        super(applicationContext);
+        this.appointmentService = appointmentService;
+        this.viewRedirectionHelper = viewRedirectionHelper;
+    }
 
     @FXML
     public void initialize(AppointmentInfoDTO infoDTO) {

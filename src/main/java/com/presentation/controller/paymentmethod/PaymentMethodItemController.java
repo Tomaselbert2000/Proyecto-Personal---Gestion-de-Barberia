@@ -16,10 +16,10 @@ import java.util.function.Consumer;
 
 import static com.presentation.constants.CssStylesStrings.ITEM_STATUS_ACTIVO;
 import static com.presentation.constants.CssStylesStrings.ITEM_STATUS_INACTIVO;
-import static com.presentation.support.format.PriceFormatter.format;
 import static com.presentation.support.control.StatusBadgeHelper.applyIsActiveBadge;
 import static com.presentation.support.control.UIBasicComponents.configureRunnableMaps;
 import static com.presentation.support.control.UIBasicComponents.setTextsOnLabelMap;
+import static com.presentation.support.format.PriceFormatter.format;
 
 @Component
 @Getter

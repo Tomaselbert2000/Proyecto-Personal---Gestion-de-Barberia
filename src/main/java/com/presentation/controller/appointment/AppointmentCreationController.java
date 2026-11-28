@@ -47,14 +47,11 @@ import static com.presentation.support.view.VisibilityHelper.setNodeAsVisible;
 @Component
 public class AppointmentCreationController extends BaseCrudFormController<AppointmentCreationDTO, AppointmentInfoDTO> {
 
+    private final AppointmentService appointmentService;
+    private final ViewRedirectionHelper viewRedirectionHelper;
     private ClientInfoDTO clientReference;
     private BarberServiceInfoDTO barberServiceReference;
     private EmployeeInfoDTO employeeReference;
-
-    private final AppointmentService appointmentService;
-
-    private final ViewRedirectionHelper viewRedirectionHelper;
-
     @FXML
     private AnchorPane anchorPane;
 

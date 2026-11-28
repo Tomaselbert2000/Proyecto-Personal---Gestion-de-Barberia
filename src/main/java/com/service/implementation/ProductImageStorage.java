@@ -36,6 +36,18 @@ public class ProductImageStorage {
         this.productsDirectory = Path.of(uploadsDirectory).toAbsolutePath().normalize().resolve(PRODUCTS_SUBFOLDER);
     }
 
+    private static String resolveExtension(String originalFilename) {
+
+        if (originalFilename == null || originalFilename.isBlank()) {
+
+            return "";
+        }
+
+        int dotIndex = originalFilename.lastIndexOf('.');
+
+        return dotIndex < 0 ? "" : originalFilename.substring(dotIndex + 1).toLowerCase(Locale.ROOT);
+    }
+
     public String store(MultipartFile imageFile) {
 
         String extension = resolveExtension(imageFile.getOriginalFilename());
@@ -59,17 +71,5 @@ public class ProductImageStorage {
         }
 
         return PUBLIC_PREFIX + PRODUCTS_SUBFOLDER + "/" + fileName;
-    }
-
-    private static String resolveExtension(String originalFilename) {
-
-        if (originalFilename == null || originalFilename.isBlank()) {
-
-            return "";
-        }
-
-        int dotIndex = originalFilename.lastIndexOf('.');
-
-        return dotIndex < 0 ? "" : originalFilename.substring(dotIndex + 1).toLowerCase(Locale.ROOT);
     }
 }

@@ -1,6 +1,7 @@
 package com.presentation.controller.login;
 
 import com.config.preferences.AppPreferences;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.AppUserService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -23,7 +24,6 @@ import static com.presentation.constants.StringResource.ValidationErrorMessage.L
 import static com.presentation.support.control.UIBasicComponents.configureRunnableMaps;
 import static com.presentation.support.dialog.PopUpWindowHelper.showWindowAlert;
 import static com.presentation.support.view.ContainerManager.getCurrentWindow;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 @RequiredArgsConstructor

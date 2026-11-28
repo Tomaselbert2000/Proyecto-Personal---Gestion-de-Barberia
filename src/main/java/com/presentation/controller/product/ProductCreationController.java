@@ -5,6 +5,7 @@ import com.dto.product.ProductInfoDTO;
 import com.enums.ProductCategory;
 import com.enums.ProductPresentationUnit;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.ProductService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -27,11 +28,11 @@ import static com.presentation.constants.StringResource.ValidationErrorMessage.P
 import static com.presentation.support.control.ComboBoxHelper.loadEnumsOnComboBox;
 import static com.presentation.support.control.ComboBoxHelper.removeFirstItemFromComboBox;
 import static com.presentation.support.control.UIBasicComponents.*;
-import static com.presentation.support.control.ValidationFormatter.*;
+import static com.presentation.support.control.ValidationFormatter.setStringConverter;
 import static com.presentation.support.format.NumberParser.parseTextToDouble;
 import static com.presentation.support.format.NumberParser.parseTextToInteger;
-import static com.presentation.support.io.FileImageHelper.*;
-import com.presentation.support.view.ViewRedirectionHelper;
+import static com.presentation.support.io.FileImageHelper.cleanImageView;
+import static com.presentation.support.io.FileImageHelper.openImageFileChooser;
 
 @Component
 public class ProductCreationController extends BaseCrudFormController<ProductCreationDTO, ProductInfoDTO> {
@@ -39,19 +40,9 @@ public class ProductCreationController extends BaseCrudFormController<ProductCre
     private final ProductService productService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
-
-    public ProductCreationController(ApplicationContext applicationContext, ProductService productService, ViewRedirectionHelper viewRedirectionHelper) {
-
-        super(applicationContext);
-        this.productService = productService;
-        this.viewRedirectionHelper = viewRedirectionHelper;
-    }
-
     private String filePath = "";
-
     @FXML
     private AnchorPane anchorPane;
-
     @FXML
     private MFXButton
             backButton,
@@ -59,7 +50,6 @@ public class ProductCreationController extends BaseCrudFormController<ProductCre
             removeImageButton,
             resetFormButton,
             saveButton;
-
     @FXML
     private TextField
             productName,
@@ -73,18 +63,21 @@ public class ProductCreationController extends BaseCrudFormController<ProductCre
             maxDiscount,
             currentStockLevel,
             safetyStockLevel;
-
     @FXML
     private ComboBox<ProductCategory> productCategorySelector;
-
     @FXML
     private ComboBox<ProductPresentationUnit> presentationUnitComboBox;
-
     @FXML
     private Label profitMarginValue;
-
     @FXML
     private ImageView productImagePreview;
+
+    public ProductCreationController(ApplicationContext applicationContext, ProductService productService, ViewRedirectionHelper viewRedirectionHelper) {
+
+        super(applicationContext);
+        this.productService = productService;
+        this.viewRedirectionHelper = viewRedirectionHelper;
+    }
 
     @FXML
     public void initialize() {

@@ -1,9 +1,9 @@
 package com.service.implementation;
 
-import com.dto.stats.BarberServiceActiveOnCatalogStatsDTO;
 import com.dto.barberservice.BarberServiceCreationDTO;
 import com.dto.barberservice.BarberServiceInfoDTO;
 import com.dto.barberservice.BarberServiceUpdateDTO;
+import com.dto.stats.BarberServiceActiveOnCatalogStatsDTO;
 import com.enums.BarberServiceCategory;
 import com.exceptions.barberservice.BarberServiceNotFoundException;
 import com.exceptions.barberservice.DuplicatedBarberServiceNameException;

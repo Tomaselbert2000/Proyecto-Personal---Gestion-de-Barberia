@@ -13,9 +13,9 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import static com.presentation.support.format.PriceFormatter.format;
 import static com.presentation.support.control.UIBasicComponents.configureRunnableMaps;
 import static com.presentation.support.control.UIBasicComponents.setTextOnLabel;
+import static com.presentation.support.format.PriceFormatter.format;
 
 @Component
 @Getter

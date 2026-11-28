@@ -7,8 +7,8 @@ import javafx.stage.Window;
 
 import java.util.Optional;
 
-import static com.presentation.constants.ThemeFilePath.MATERIAL3_BASE_FILE_PATH;
 import static com.presentation.constants.StringResource.DisplayString.NEW_LINE;
+import static com.presentation.constants.ThemeFilePath.MATERIAL3_BASE_FILE_PATH;
 import static com.utils.resource_helper.ResourceLocator.getResourceAsExternalForm;
 
 public class PopUpWindowHelper {

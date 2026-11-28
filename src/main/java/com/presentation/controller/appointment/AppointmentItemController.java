@@ -13,7 +13,8 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import static com.enums.AppointmentStatus.*;
+import static com.enums.AppointmentStatus.CANCELADO;
+import static com.enums.AppointmentStatus.FINALIZADO;
 import static com.presentation.constants.ControllerConstants.AppointmentControllerConstants.TIME_FORMATTER;
 import static com.presentation.support.control.StatusBadgeHelper.applyAppointmentStatusBadge;
 import static com.presentation.support.control.UIBasicComponents.*;

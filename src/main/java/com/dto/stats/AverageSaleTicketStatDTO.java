@@ -11,15 +11,14 @@ import java.math.BigDecimal;
 @Builder
 public class AverageSaleTicketStatDTO {
 
+    @Builder.Default
+    private BigDecimal averageTicket = BigDecimal.valueOf(0.0);
+    @Builder.Default
+    private Long extraSoldUnits = 0L;
+
     public AverageSaleTicketStatDTO(Double averageTicket, Long extraSoldUnits) {
 
         this.averageTicket = BigDecimal.valueOf(averageTicket);
         this.extraSoldUnits = extraSoldUnits;
     }
-
-    @Builder.Default
-    private BigDecimal averageTicket = BigDecimal.valueOf(0.0);
-
-    @Builder.Default
-    private Long extraSoldUnits = 0L;
 }

@@ -1,9 +1,9 @@
 package com.service.interfaces;
 
-import com.dto.stats.BarberServiceActiveOnCatalogStatsDTO;
 import com.dto.barberservice.BarberServiceCreationDTO;
 import com.dto.barberservice.BarberServiceInfoDTO;
 import com.dto.barberservice.BarberServiceUpdateDTO;
+import com.dto.stats.BarberServiceActiveOnCatalogStatsDTO;
 import com.enums.BarberServiceCategory;
 
 import java.util.List;

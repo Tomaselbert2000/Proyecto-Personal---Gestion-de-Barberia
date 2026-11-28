@@ -37,6 +37,23 @@ public class ProductItemController extends AbstractItemController<ProductInfoDTO
     private Consumer<ProductInfoDTO>
             onEditCallback,
             onAddStockCallback;
+    @FXML
+    private VBox stockStatusBadgeVbox;
+    @FXML
+    private ImageView productImagePlaceholder;
+    @FXML
+    private Label
+            productName,
+            stockStatusText,
+            productCost,
+            productPrice,
+            productProfit,
+            currentStock,
+            safetyStock;
+    @FXML
+    private MFXButton
+            editButton,
+            addStockButton;
 
     private static Image getImagePlaceholder() {
 
@@ -47,27 +64,6 @@ public class ProductItemController extends AbstractItemController<ProductInfoDTO
 
         return IMAGE_PLACEHOLDER;
     }
-
-    @FXML
-    private VBox stockStatusBadgeVbox;
-
-    @FXML
-    private ImageView productImagePlaceholder;
-
-    @FXML
-    private Label
-            productName,
-            stockStatusText,
-            productCost,
-            productPrice,
-            productProfit,
-            currentStock,
-            safetyStock;
-
-    @FXML
-    private MFXButton
-            editButton,
-            addStockButton;
 
     private static @NonNull List<String> getStrings(ProductInfoDTO infoDTO, String name, String stockStatusText) {
         String productCost = PriceFormatter.format(infoDTO.getProductCost());

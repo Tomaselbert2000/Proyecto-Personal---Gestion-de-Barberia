@@ -64,6 +64,103 @@ public class EmployeeIntegrationTest extends BaseIntegrationTest<
         return service.getEmployeeInfo(id);
     }
 
+    private void insertEmployeesForActiveCountTest() {
+
+        insertActiveEmployee("Carlos", "Martinez");
+        insertActiveEmployee("Ana", "Lopez");
+        insertInactiveEmployee();
+    }
+
+    private void insertEmployeesForTotalCountTest() {
+
+        insertActiveEmployee("Carlos", "Martinez");
+        insertActiveEmployee("Ana", "Lopez");
+        insertInactiveEmployee();
+    }
+
+    private void insertEmployeesForLiveSearchTest() {
+
+        Employee activeEmployee1 = buildValidEmployee();
+        activeEmployee1.setEmployeeID(null);
+        activeEmployee1.setFirstName("Juan");
+        activeEmployee1.setLastName("Perez");
+        activeEmployee1.setActive(true);
+        activeEmployee1.setHireDate(LocalDate.of(2026, 1, 1));
+        repository.save(activeEmployee1);
+
+        Employee activeEmployee2 = buildValidEmployee();
+        activeEmployee2.setEmployeeID(null);
+        activeEmployee2.setFirstName("Maria");
+        activeEmployee2.setLastName("Gomez");
+        activeEmployee2.setActive(true);
+        activeEmployee2.setHireDate(LocalDate.of(2026, 6, 1));
+        repository.save(activeEmployee2);
+
+        Employee inactiveEmployee = buildValidEmployee();
+        inactiveEmployee.setEmployeeID(null);
+        inactiveEmployee.setFirstName("Carlos");
+        inactiveEmployee.setLastName("Silva");
+        inactiveEmployee.setActive(false);
+        inactiveEmployee.setHireDate(LocalDate.of(2025, 12, 1));
+        repository.save(inactiveEmployee);
+    }
+
+    private void insertActiveEmployeeForChangeTest() {
+
+        Employee activeEmployee = buildValidEmployee();
+        activeEmployee.setEmployeeID(null);
+        activeEmployee.setFirstName("Juan");
+        activeEmployee.setLastName("Perez");
+        activeEmployee.setActive(true);
+        activeEmployee.setHireDate(LocalDate.of(2026, 1, 1));
+        repository.save(activeEmployee);
+    }
+
+    private Employee verifyEmployeeIsInactive(Long employeeID) {
+
+        return reloadEntity(employeeID);
+    }
+
+    private Employee verifyEmployeeIsActive(Long employeeID) {
+
+        return reloadEntity(employeeID);
+    }
+
+    private void insertInactiveEmployeeForChangeTest() {
+
+        Employee inactiveEmployee = buildValidEmployee();
+        inactiveEmployee.setEmployeeID(null);
+        inactiveEmployee.setFirstName("Ana");
+        inactiveEmployee.setLastName("Lopez");
+        inactiveEmployee.setActive(false);
+        inactiveEmployee.setHireDate(LocalDate.of(2026, 1, 1));
+        inactiveEmployee.setCommissionPercentage(0.50);
+        inactiveEmployee.setTerminationDate(null);
+        repository.save(inactiveEmployee);
+
+        createDefaultEntity();
+    }
+
+    private void insertActiveEmployee(String firstName, String lastName) {
+
+        Employee employee = buildValidEmployee();
+        employee.setEmployeeID(null);
+        employee.setFirstName(firstName);
+        employee.setLastName(lastName);
+        employee.setActive(true);
+        repository.save(employee);
+    }
+
+    private void insertInactiveEmployee() {
+
+        Employee employee = buildValidEmployee();
+        employee.setEmployeeID(null);
+        employee.setFirstName("Pedro");
+        employee.setLastName("Garcia");
+        employee.setActive(false);
+        repository.save(employee);
+    }
+
     @Nested
     @DisplayName("Conteos de Empleados")
     class EmployeeCount {
@@ -199,102 +296,5 @@ public class EmployeeIntegrationTest extends BaseIntegrationTest<
                 assertEquals(0, monthlyCounts.getFirst().getAppointmentCount());
             }
         }
-    }
-
-    private void insertEmployeesForActiveCountTest() {
-
-        insertActiveEmployee("Carlos", "Martinez");
-        insertActiveEmployee("Ana", "Lopez");
-        insertInactiveEmployee();
-    }
-
-    private void insertEmployeesForTotalCountTest() {
-
-        insertActiveEmployee("Carlos", "Martinez");
-        insertActiveEmployee("Ana", "Lopez");
-        insertInactiveEmployee();
-    }
-
-    private void insertEmployeesForLiveSearchTest() {
-
-        Employee activeEmployee1 = buildValidEmployee();
-        activeEmployee1.setEmployeeID(null);
-        activeEmployee1.setFirstName("Juan");
-        activeEmployee1.setLastName("Perez");
-        activeEmployee1.setActive(true);
-        activeEmployee1.setHireDate(LocalDate.of(2026, 1, 1));
-        repository.save(activeEmployee1);
-
-        Employee activeEmployee2 = buildValidEmployee();
-        activeEmployee2.setEmployeeID(null);
-        activeEmployee2.setFirstName("Maria");
-        activeEmployee2.setLastName("Gomez");
-        activeEmployee2.setActive(true);
-        activeEmployee2.setHireDate(LocalDate.of(2026, 6, 1));
-        repository.save(activeEmployee2);
-
-        Employee inactiveEmployee = buildValidEmployee();
-        inactiveEmployee.setEmployeeID(null);
-        inactiveEmployee.setFirstName("Carlos");
-        inactiveEmployee.setLastName("Silva");
-        inactiveEmployee.setActive(false);
-        inactiveEmployee.setHireDate(LocalDate.of(2025, 12, 1));
-        repository.save(inactiveEmployee);
-    }
-
-    private void insertActiveEmployeeForChangeTest() {
-
-        Employee activeEmployee = buildValidEmployee();
-        activeEmployee.setEmployeeID(null);
-        activeEmployee.setFirstName("Juan");
-        activeEmployee.setLastName("Perez");
-        activeEmployee.setActive(true);
-        activeEmployee.setHireDate(LocalDate.of(2026, 1, 1));
-        repository.save(activeEmployee);
-    }
-
-    private Employee verifyEmployeeIsInactive(Long employeeID) {
-
-        return reloadEntity(employeeID);
-    }
-
-    private Employee verifyEmployeeIsActive(Long employeeID) {
-
-        return reloadEntity(employeeID);
-    }
-
-    private void insertInactiveEmployeeForChangeTest() {
-
-        Employee inactiveEmployee = buildValidEmployee();
-        inactiveEmployee.setEmployeeID(null);
-        inactiveEmployee.setFirstName("Ana");
-        inactiveEmployee.setLastName("Lopez");
-        inactiveEmployee.setActive(false);
-        inactiveEmployee.setHireDate(LocalDate.of(2026, 1, 1));
-        inactiveEmployee.setCommissionPercentage(0.50);
-        inactiveEmployee.setTerminationDate(null);
-        repository.save(inactiveEmployee);
-
-        createDefaultEntity();
-    }
-
-    private void insertActiveEmployee(String firstName, String lastName) {
-
-        Employee employee = buildValidEmployee();
-        employee.setEmployeeID(null);
-        employee.setFirstName(firstName);
-        employee.setLastName(lastName);
-        employee.setActive(true);
-        repository.save(employee);
-    }
-
-    private void insertInactiveEmployee() {
-
-        Employee employee = buildValidEmployee();
-        employee.setEmployeeID(null);
-        employee.setFirstName("Pedro");
-        employee.setLastName("Garcia");
-        employee.setActive(false);
-        repository.save(employee);
     }
 }

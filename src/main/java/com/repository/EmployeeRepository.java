@@ -53,14 +53,14 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     );
 
     @Query("""
-            SELECT new com.dto.stats.MonthlyAppointmentCountDTO(
-            a.employee.employeeID,
-            COUNT(a.appointmentID))
-            FROM Appointment a
-            WHERE a.employee.employeeID IN (:employeeIDs)
-            AND a.startDateTime BETWEEN :startDate AND :endDate
-            GROUP BY a.employee.employeeID
-           """)
+             SELECT new com.dto.stats.MonthlyAppointmentCountDTO(
+             a.employee.employeeID,
+             COUNT(a.appointmentID))
+             FROM Appointment a
+             WHERE a.employee.employeeID IN (:employeeIDs)
+             AND a.startDateTime BETWEEN :startDate AND :endDate
+             GROUP BY a.employee.employeeID
+            """)
     List<MonthlyAppointmentCountDTO> countMonthlyAppointmentsBatch(
             @Param("employeeIDs") List<Long> employeeIDs,
             @Param("startDate") LocalDateTime startDate,

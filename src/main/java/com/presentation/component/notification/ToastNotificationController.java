@@ -16,13 +16,14 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 
-import static com.presentation.constants.ControllerConstants.ToastNotificationControllerConstants.*;
-import static com.presentation.constants.HelperConstants.ToastNotificationHelperConstant.TOAST_NOTIFICATION_DURATION_IN_SECONDS;
+import static com.presentation.constants.ControllerConstants.ToastNotificationControllerConstants.TOAST_PROGRESS_BAR_WIDTH_VALUE_ON_FINISH;
+import static com.presentation.constants.ControllerConstants.ToastNotificationControllerConstants.TOAST_PROGRESS_BAR_WIDTH_VALUE_ON_START;
 import static com.presentation.constants.CssStylesStrings.*;
+import static com.presentation.constants.HelperConstants.ToastNotificationHelperConstant.TOAST_NOTIFICATION_DURATION_IN_SECONDS;
 import static com.presentation.constants.StringResource.ToastNotificationMessage.TOAST_NOTIFICATION_TITLE_FAILED;
 import static com.presentation.constants.StringResource.ToastNotificationMessage.TOAST_NOTIFICATION_TITLE_SUCCESSFUL;
-import static com.presentation.support.notification.ToastNotificationHelper.generateTimelineInstance;
 import static com.presentation.support.control.UIBasicComponents.*;
+import static com.presentation.support.notification.ToastNotificationHelper.generateTimelineInstance;
 import static com.presentation.support.view.VisibilityHelper.setNodeAsVisible;
 
 @Component

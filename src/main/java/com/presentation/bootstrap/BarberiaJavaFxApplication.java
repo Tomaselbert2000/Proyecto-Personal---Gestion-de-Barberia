@@ -8,12 +8,12 @@ import javafx.stage.Stage;
 import lombok.Getter;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
-public class BarberiaJavaFxApplication extends Application {
 
-    private ConfigurableApplicationContext context;
+public class BarberiaJavaFxApplication extends Application {
 
     @Getter
     private static HostServices globalHostServices;
+    private ConfigurableApplicationContext context;
 
     @Override
     public void init() {

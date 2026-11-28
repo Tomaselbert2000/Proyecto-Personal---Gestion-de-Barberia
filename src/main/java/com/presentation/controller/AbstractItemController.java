@@ -8,13 +8,13 @@ import java.util.function.Consumer;
 
 public abstract class AbstractItemController<T> implements ItemController<T> {
 
+    protected T infoDTOReference;
+
     @FXML
     public void initialize() {
 
         configureButtonActions();
     }
-
-    protected T infoDTOReference;
 
     protected abstract void configureButtonActions();
 

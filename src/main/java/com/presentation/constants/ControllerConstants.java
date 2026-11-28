@@ -11,10 +11,10 @@ import java.time.format.DateTimeFormatter;
 
 public final class ControllerConstants {
 
+    public static final Double NULL_NUMERIC_INPUT_VALUE = -1.0;
+
     private ControllerConstants() {
     }
-
-    public static final Double NULL_NUMERIC_INPUT_VALUE = -1.0;
 
     public static final class DashboardControllerConstants {
 

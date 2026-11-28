@@ -38,6 +38,13 @@ public class ClientItemController extends AbstractItemController<ClientInfoDTO> 
             editButton,
             sendWhatsAppMessageButton;
 
+    private static String getMainPhoneNumber(ClientInfoDTO item) {
+
+        List<String> phones = item.getPhoneNumbersList();
+
+        return (phones != null && !phones.isEmpty()) ? phones.getFirst() : "";
+    }
+
     @Override
     public void setDataOnItem(ClientInfoDTO item) {
 
@@ -72,12 +79,5 @@ public class ClientItemController extends AbstractItemController<ClientInfoDTO> 
     public void sendWhatsAppMessage() {
 
         fire(onSendMessageCallback);
-    }
-
-    private static String getMainPhoneNumber(ClientInfoDTO item) {
-
-        List<String> phones = item.getPhoneNumbersList();
-
-        return (phones != null && !phones.isEmpty()) ? phones.getFirst() : "";
     }
 }

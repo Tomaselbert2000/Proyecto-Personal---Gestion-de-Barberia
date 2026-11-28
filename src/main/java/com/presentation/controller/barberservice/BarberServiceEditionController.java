@@ -4,6 +4,7 @@ import com.dto.barberservice.BarberServiceInfoDTO;
 import com.dto.barberservice.BarberServiceUpdateDTO;
 import com.enums.BarberServiceCategory;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.BarberserviceService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -23,7 +24,6 @@ import static com.presentation.support.control.ComboBoxHelper.loadEnumsOnComboBo
 import static com.presentation.support.control.ComboBoxHelper.removeFirstItemFromComboBox;
 import static com.presentation.support.control.UIBasicComponents.*;
 import static com.presentation.support.format.NumberParser.parsePrice;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 public class BarberServiceEditionController extends BaseCrudFormController<BarberServiceUpdateDTO, BarberServiceInfoDTO> {
@@ -31,6 +31,22 @@ public class BarberServiceEditionController extends BaseCrudFormController<Barbe
     private final BarberserviceService barberserviceService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
+    private BarberServiceInfoDTO infoDTOReference;
+    @FXML
+    private TextField
+            serviceIdField,
+            serviceNameField,
+            priceField,
+            internalNotesField;
+    @FXML
+    private AnchorPane anchorPane;
+    @FXML
+    private MFXButton
+            backButton,
+            restoreValuesButton,
+            updateButton;
+    @FXML
+    private ComboBox<BarberServiceCategory> categoryComboBox;
 
     public BarberServiceEditionController(ApplicationContext applicationContext, BarberserviceService barberserviceService, ViewRedirectionHelper viewRedirectionHelper) {
 
@@ -38,27 +54,6 @@ public class BarberServiceEditionController extends BaseCrudFormController<Barbe
         this.barberserviceService = barberserviceService;
         this.viewRedirectionHelper = viewRedirectionHelper;
     }
-
-    private BarberServiceInfoDTO infoDTOReference;
-
-    @FXML
-    private TextField
-            serviceIdField,
-            serviceNameField,
-            priceField,
-            internalNotesField;
-
-    @FXML
-    private AnchorPane anchorPane;
-
-    @FXML
-    private MFXButton
-            backButton,
-            restoreValuesButton,
-            updateButton;
-
-    @FXML
-    private ComboBox<BarberServiceCategory> categoryComboBox;
 
     @FXML
     public void initialize(BarberServiceInfoDTO infoDTO) {

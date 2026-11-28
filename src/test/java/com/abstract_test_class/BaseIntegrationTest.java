@@ -43,7 +43,7 @@ public abstract class BaseIntegrationTest<Repository extends JpaRepository<Entit
         return repository.findAll().getFirst();
     }
 
-    protected Entity reloadEntity(Long id){
+    protected Entity reloadEntity(Long id) {
 
         return repository.findById(id).orElseThrow();
     }

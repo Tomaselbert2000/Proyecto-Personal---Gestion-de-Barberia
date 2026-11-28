@@ -60,7 +60,7 @@ public class Sale {
 
         if (barberService == null && !items.isEmpty()) this.saleComposition = SaleCompositionFilter.SOLO_PRODUCTOS;
 
-        if(dateAndTime == null) this.dateAndTime = LocalDateTime.now();
+        if (dateAndTime == null) this.dateAndTime = LocalDateTime.now();
 
         canceled = false;
     }

@@ -16,7 +16,7 @@ public class StringCleaner {
         return null;
     }
 
-    public static String formatAsSentence(String value){
+    public static String formatAsSentence(String value) {
 
         return Optional.ofNullable(value).map(s -> StringUtils.capitalize(s.trim())).orElse("");
     }

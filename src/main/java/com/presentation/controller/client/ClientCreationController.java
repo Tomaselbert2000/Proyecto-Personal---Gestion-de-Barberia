@@ -3,6 +3,7 @@ package com.presentation.controller.client;
 import com.dto.client.ClientCreationDTO;
 import com.dto.client.ClientInfoDTO;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.ClientService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import io.github.palexdev.materialfx.controls.MFXTextField;
@@ -29,7 +30,6 @@ import static com.presentation.constants.StringResource.ToastNotificationMessage
 import static com.presentation.constants.StringResource.ValidationErrorMessage.CLIENT_CREATION_VALIDATION_FAILED;
 import static com.presentation.support.control.UIBasicComponents.*;
 import static com.presentation.support.view.ContainerManager.*;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 public class ClientCreationController extends BaseCrudFormController<ClientCreationDTO, ClientInfoDTO> {
@@ -37,27 +37,16 @@ public class ClientCreationController extends BaseCrudFormController<ClientCreat
     private final ClientService clientService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
-
-    public ClientCreationController(ApplicationContext applicationContext, ClientService clientService, ViewRedirectionHelper viewRedirectionHelper) {
-
-        super(applicationContext);
-        this.clientService = clientService;
-        this.viewRedirectionHelper = viewRedirectionHelper;
-    }
-
     @FXML
     public VBox phonesContainer;
-
     @FXML
     private AnchorPane anchorPane;
-
     @FXML
     private MFXButton
             backButton,
             addPhoneButton,
             cleanAllFieldsButton,
             saveButton;
-
     @FXML
     private TextField
             dniField,
@@ -65,6 +54,13 @@ public class ClientCreationController extends BaseCrudFormController<ClientCreat
             lastNameField,
             emailField,
             optionalNotesField;
+
+    public ClientCreationController(ApplicationContext applicationContext, ClientService clientService, ViewRedirectionHelper viewRedirectionHelper) {
+
+        super(applicationContext);
+        this.clientService = clientService;
+        this.viewRedirectionHelper = viewRedirectionHelper;
+    }
 
     public void initialize() {
 

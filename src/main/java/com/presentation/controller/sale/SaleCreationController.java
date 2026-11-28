@@ -60,6 +60,40 @@ public class SaleCreationController extends BaseCrudFormController<SaleCreationD
     private final Map<Long, BigDecimal> priceMap = new LinkedHashMap<>();
 
     private BigDecimal servicePriceFlag = BigDecimal.valueOf(0);
+    @FXML
+    private AnchorPane anchorPane;
+    @FXML
+    private CheckBox
+            anonClientCheckBox,
+            deferredSaleCheckBox;
+    @FXML
+    private DatePicker deferredSaleDatePicker;
+    @FXML
+    private ComboBox<LocalTime>
+            hourSelectorForDeferredSale,
+            minuteSelectorForDeferredSale;
+    @FXML
+    private ComboBox<ClientInfoDTO> clientSelector;
+    @FXML
+    private ComboBox<EmployeeInfoDTO> employeeSelector;
+    @FXML
+    private ComboBox<PaymentMethodInfoDTO> paymentMethodSelector;
+    @FXML
+    private ComboBox<BarberServiceInfoDTO> barberServiceSelector;
+    @FXML
+    private TextField productSearchField;
+    @FXML
+    private TitledPane titledPane;
+    @FXML
+    private VBox productListContainer;
+    @FXML
+    private MFXButton
+            backButton,
+            resetFormButton,
+            registerSale;
+    @FXML
+    private Label totalLabel;
+    private ContextMenu contextMenu;
 
     public SaleCreationController(
             ApplicationContext applicationContext,
@@ -81,54 +115,6 @@ public class SaleCreationController extends BaseCrudFormController<SaleCreationD
         this.productService = productService;
         this.viewRedirectionHelper = viewRedirectionHelper;
     }
-
-    @FXML
-    private AnchorPane anchorPane;
-
-    @FXML
-    private CheckBox
-            anonClientCheckBox,
-            deferredSaleCheckBox;
-
-    @FXML
-    private DatePicker deferredSaleDatePicker;
-
-    @FXML
-    private ComboBox<LocalTime>
-            hourSelectorForDeferredSale,
-            minuteSelectorForDeferredSale;
-
-    @FXML
-    private ComboBox<ClientInfoDTO> clientSelector;
-
-    @FXML
-    private ComboBox<EmployeeInfoDTO> employeeSelector;
-
-    @FXML
-    private ComboBox<PaymentMethodInfoDTO> paymentMethodSelector;
-
-    @FXML
-    private ComboBox<BarberServiceInfoDTO> barberServiceSelector;
-
-    @FXML
-    private TextField productSearchField;
-
-    @FXML
-    private TitledPane titledPane;
-
-    @FXML
-    private VBox productListContainer;
-
-    @FXML
-    private MFXButton
-            backButton,
-            resetFormButton,
-            registerSale;
-
-    @FXML
-    private Label totalLabel;
-
-    private ContextMenu contextMenu;
 
     @FXML
     public void initialize() {

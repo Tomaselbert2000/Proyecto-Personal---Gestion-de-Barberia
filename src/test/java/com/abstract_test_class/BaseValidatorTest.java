@@ -18,6 +18,16 @@ public abstract class BaseValidatorTest<V, D> {
     protected V validator;
     protected D inputDTO;
 
+    public static Clock generateClockInstance(Instant instant, ZoneId zoneId) {
+
+        return Clock.fixed(instant, zoneId);
+    }
+
+    public static Validator generateValidatorEngine() {
+
+        return Validation.buildDefaultValidatorFactory().getValidator();
+    }
+
     @BeforeEach
     void init() {
 
@@ -30,14 +40,4 @@ public abstract class BaseValidatorTest<V, D> {
     protected abstract void setupValidator();
 
     protected abstract void validateInputDTO();
-
-    public static Clock generateClockInstance(Instant instant, ZoneId zoneId) {
-
-        return Clock.fixed(instant, zoneId);
-    }
-
-    public static Validator generateValidatorEngine() {
-
-        return Validation.buildDefaultValidatorFactory().getValidator();
-    }
 }

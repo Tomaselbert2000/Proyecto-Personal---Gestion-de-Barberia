@@ -4,6 +4,7 @@ import com.dto.barberservice.BarberServiceCreationDTO;
 import com.dto.barberservice.BarberServiceInfoDTO;
 import com.enums.BarberServiceCategory;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.BarberserviceService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -26,7 +27,6 @@ import static com.presentation.support.control.ComboBoxHelper.removeFirstItemFro
 import static com.presentation.support.control.UIBasicComponents.*;
 import static com.presentation.support.control.ValidationFormatter.setStringConverter;
 import static com.presentation.support.format.NumberParser.parsePrice;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 public class BarberServiceCreationController extends BaseCrudFormController<BarberServiceCreationDTO, BarberServiceInfoDTO> {
@@ -34,6 +34,20 @@ public class BarberServiceCreationController extends BaseCrudFormController<Barb
     private final BarberserviceService barberserviceService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
+    @FXML
+    private AnchorPane anchorPane;
+    @FXML
+    private TextField
+            serviceNameField,
+            priceField,
+            internalNotesField;
+    @FXML
+    private ComboBox<BarberServiceCategory> categoryComboBox;
+    @FXML
+    private MFXButton
+            backButton,
+            cleanFieldsButton,
+            saveButton;
 
     public BarberServiceCreationController(ApplicationContext applicationContext, BarberserviceService barberserviceService, ViewRedirectionHelper viewRedirectionHelper) {
 
@@ -41,24 +55,6 @@ public class BarberServiceCreationController extends BaseCrudFormController<Barb
         this.barberserviceService = barberserviceService;
         this.viewRedirectionHelper = viewRedirectionHelper;
     }
-
-    @FXML
-    private AnchorPane anchorPane;
-
-    @FXML
-    private TextField
-            serviceNameField,
-            priceField,
-            internalNotesField;
-
-    @FXML
-    private ComboBox<BarberServiceCategory> categoryComboBox;
-
-    @FXML
-    private MFXButton
-            backButton,
-            cleanFieldsButton,
-            saveButton;
 
     @FXML
     public void initialize() {

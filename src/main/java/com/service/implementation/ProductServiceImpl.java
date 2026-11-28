@@ -229,7 +229,8 @@ public class ProductServiceImpl implements ProductService {
 
     private void checkNameAvailability(String name, Long productID) {
 
-        if (productRepository.existsByNameIgnoreCaseAndProductIDNot(name, productID)) throw new DuplicatedProductNameException();
+        if (productRepository.existsByNameIgnoreCaseAndProductIDNot(name, productID))
+            throw new DuplicatedProductNameException();
     }
 
     private void checkIfNewCurrentPriceIsLowerThanCurrentCost(Double newCurrentPrice, Double persistedProductCost) {

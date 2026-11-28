@@ -13,20 +13,20 @@ import static com.presentation.support.view.ContainerManager.cleanContainer;
 
 public abstract class BaseCatalogViewController<T> {
 
-    @FXML
-    public final void initialize(){
-
-        loadGlobalStats();
-        initializeListContent();
-        attachLiveSearchListeners(getSearchProperties());
-        configureButtonActions();
-    }
-
     protected static final String RESULTS_FOUND_SUFFIX = " encontrados";
 
     protected static <E> E nullIfTodos(E value, E todos) {
 
         return java.util.Objects.equals(value, todos) ? null : value;
+    }
+
+    @FXML
+    public final void initialize() {
+
+        loadGlobalStats();
+        initializeListContent();
+        attachLiveSearchListeners(getSearchProperties());
+        configureButtonActions();
     }
 
     protected abstract ObservableValue<?>[] getSearchProperties();

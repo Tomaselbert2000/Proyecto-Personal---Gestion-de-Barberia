@@ -4,6 +4,7 @@ import com.dto.paymentmethod.PaymentMethodInfoDTO;
 import com.dto.paymentmethod.PaymentMethodUpdateDTO;
 import com.enums.PaymentMethodModifierType;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.PaymentMethodService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -27,7 +28,6 @@ import static com.presentation.support.control.UIBasicComponents.setTextsOnTextf
 import static com.presentation.support.control.ValidationFormatter.parseNumberValueToText;
 import static com.presentation.support.control.ValidationFormatter.setStringConverter;
 import static com.presentation.support.format.NumberParser.parseTextToDouble;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 public class PaymentMethodEditionController extends BaseCrudFormController<PaymentMethodUpdateDTO, PaymentMethodInfoDTO> {
@@ -35,6 +35,19 @@ public class PaymentMethodEditionController extends BaseCrudFormController<Payme
     private final PaymentMethodService paymentMethodService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
+    @FXML
+    private AnchorPane anchorPane;
+    @FXML
+    private MFXButton
+            backButton,
+            resetFormButton,
+            saveButton;
+    @FXML
+    private TextField nameField, descriptionField, priceModifierField;
+    @FXML
+    private ComboBox<PaymentMethodModifierType> modifierTypeCombo;
+    @FXML
+    private CheckBox isActiveCheck;
 
     public PaymentMethodEditionController(ApplicationContext applicationContext, PaymentMethodService paymentMethodService, ViewRedirectionHelper viewRedirectionHelper) {
 
@@ -42,24 +55,6 @@ public class PaymentMethodEditionController extends BaseCrudFormController<Payme
         this.paymentMethodService = paymentMethodService;
         this.viewRedirectionHelper = viewRedirectionHelper;
     }
-
-    @FXML
-    private AnchorPane anchorPane;
-
-    @FXML
-    private MFXButton
-            backButton,
-            resetFormButton,
-            saveButton;
-
-    @FXML
-    private TextField nameField, descriptionField, priceModifierField;
-
-    @FXML
-    private ComboBox<PaymentMethodModifierType> modifierTypeCombo;
-
-    @FXML
-    private CheckBox isActiveCheck;
 
     @FXML
     public void initialize(PaymentMethodInfoDTO infoDTO) {

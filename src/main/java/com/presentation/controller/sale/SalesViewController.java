@@ -38,14 +38,11 @@ import static com.presentation.support.view.FXMLViewLoader.loadViewWithControlle
 @RequiredArgsConstructor
 public class SalesViewController extends BaseCatalogViewController<SaleInfoDTO> {
 
+    private static final BigDecimal DEFAULT_DECIMAL = null;
     private final SaleService saleService;
     private final PaymentMethodService paymentMethodService;
     private final EmployeeService employeeService;
-
     private final ApplicationContext applicationContext;
-
-    private static final BigDecimal DEFAULT_DECIMAL = null;
-
     @FXML
     private AnchorPane anchorPane;
 

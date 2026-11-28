@@ -8,6 +8,7 @@ public final class ThemeFilePath {
     public static final String LA_TERCERA_LIGHT_THEME_FILE_PATH = "/styles/tokens/la-tercera-light.css";
     public static final String LA_TERCERA_DARK_THEME_FILE_PATH = "/styles/tokens/la-tercera-dark.css";
     public static final String LA_TERCERA_FIXED_COLORS_FILE_PATH = "/styles/tokens/la-tercera-fixed-color.css";
+
     private ThemeFilePath() {
     }
 }

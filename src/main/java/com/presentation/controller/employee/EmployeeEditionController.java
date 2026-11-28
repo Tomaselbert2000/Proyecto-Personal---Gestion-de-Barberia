@@ -33,28 +33,16 @@ import static com.presentation.support.format.NumberParser.parsePercentageFracti
 public class EmployeeEditionController extends BaseCrudFormController<EmployeeUpdateDTO, EmployeeInfoDTO> {
 
     private final EmployeeService employeeService;
-
-    private Boolean isActive;
-
     private final ViewRedirectionHelper viewRedirectionHelper;
-
-    public EmployeeEditionController(ApplicationContext applicationContext, EmployeeService employeeService, ViewRedirectionHelper viewRedirectionHelper) {
-
-        super(applicationContext);
-        this.employeeService = employeeService;
-        this.viewRedirectionHelper = viewRedirectionHelper;
-    }
-
+    private Boolean isActive;
     @FXML
     private AnchorPane anchorPane;
-
     @FXML
     private MFXButton
             backButton,
             toggleStatusButton,
             resetButton,
             saveButton;
-
     @FXML
     private Label
             currentFirstName,
@@ -63,15 +51,20 @@ public class EmployeeEditionController extends BaseCrudFormController<EmployeeUp
             currentCommission,
             currentStatusLabel,
             currentTerminationDate;
-
     @FXML
     private TextField
             firstNameField,
             lastNameField,
             commissionField;
-
     @FXML
     private DatePicker terminationDatePicker;
+
+    public EmployeeEditionController(ApplicationContext applicationContext, EmployeeService employeeService, ViewRedirectionHelper viewRedirectionHelper) {
+
+        super(applicationContext);
+        this.employeeService = employeeService;
+        this.viewRedirectionHelper = viewRedirectionHelper;
+    }
 
     @FXML
     public void initialize(EmployeeInfoDTO infoDTO) {

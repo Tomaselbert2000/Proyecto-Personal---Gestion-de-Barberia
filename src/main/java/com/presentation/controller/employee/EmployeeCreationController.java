@@ -4,6 +4,7 @@ import com.dto.employee.EmployeeCreationDTO;
 import com.dto.employee.EmployeeInfoDTO;
 import com.enums.ViewRedirection;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.EmployeeService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -23,7 +24,6 @@ import static com.presentation.constants.StringResource.ToastNotificationMessage
 import static com.presentation.constants.StringResource.ValidationErrorMessage.EMPLOYEE_CREATION_VALIDATION_FAILED;
 import static com.presentation.support.control.UIBasicComponents.*;
 import static com.presentation.support.format.NumberParser.parsePercentageFraction;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 public class EmployeeCreationController extends BaseCrudFormController<EmployeeCreationDTO, EmployeeInfoDTO> {
@@ -31,6 +31,20 @@ public class EmployeeCreationController extends BaseCrudFormController<EmployeeC
     private final EmployeeService employeeService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
+    @FXML
+    private AnchorPane anchorPane;
+    @FXML
+    private MFXButton
+            backButton,
+            clearButton,
+            saveButton;
+    @FXML
+    private TextField
+            firstNameField,
+            lastNameField,
+            commissionField;
+    @FXML
+    private DatePicker hireDatePicker;
 
     public EmployeeCreationController(ApplicationContext applicationContext, EmployeeService employeeService, ViewRedirectionHelper viewRedirectionHelper) {
 
@@ -38,24 +52,6 @@ public class EmployeeCreationController extends BaseCrudFormController<EmployeeC
         this.employeeService = employeeService;
         this.viewRedirectionHelper = viewRedirectionHelper;
     }
-
-    @FXML
-    private AnchorPane anchorPane;
-
-    @FXML
-    private MFXButton
-            backButton,
-            clearButton,
-            saveButton;
-
-    @FXML
-    private TextField
-            firstNameField,
-            lastNameField,
-            commissionField;
-
-    @FXML
-    private DatePicker hireDatePicker;
 
     @FXML
     public void initialize() {

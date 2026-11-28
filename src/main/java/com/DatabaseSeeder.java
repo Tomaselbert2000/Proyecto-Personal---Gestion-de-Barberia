@@ -339,7 +339,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         paymentMethodRepository.save(paymentMethod);
     }
 
-    private void saveSale(){
+    private void saveSale() {
 
         saleRepository.save(sale);
     }

@@ -3,6 +3,7 @@ package com.presentation.controller.register;
 import com.dto.appuser.AppUserCreationDTO;
 import com.enums.ViewRedirection;
 import com.exceptions.appuser.UsernameTakenException;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.AppUserService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import jakarta.validation.ConstraintViolationException;
@@ -25,7 +26,6 @@ import static com.presentation.support.control.UIBasicComponents.setPromptTextOn
 import static com.presentation.support.dialog.PopUpWindowHelper.showWindowAlert;
 import static com.presentation.support.notification.ExceptionNotificationHandler.notifyValidationFailure;
 import static com.presentation.support.view.ContainerManager.getCurrentWindow;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 @RequiredArgsConstructor

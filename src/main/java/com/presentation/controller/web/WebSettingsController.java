@@ -51,6 +51,52 @@ public class WebSettingsController {
     private final CredentialsUpdateValidator credentialsUpdateValidator;
     private final AppUserService appUserService;
 
+    private static void loadPasswordRestrictionsOnModel(Model model) {
+
+        model.addAttribute("minPasswordLength", MIN_PASSWORD_LENGTH);
+        model.addAttribute("maxPasswordLength", MAX_PASSWORD_LENGTH);
+    }
+
+    private static List<String> buildHourOptions() {
+
+        return IntStream.range(0, 24)
+                .mapToObj(hour -> String.format("%02d:00", hour))
+                .toList();
+    }
+
+    private static String resolveWebTheme(String themeSelected) {
+
+        return Arrays.stream(Theme.values())
+                .filter(theme -> theme != Theme.CUSTOM)
+                .filter(theme -> theme.name().equals(themeSelected))
+                .findFirst()
+                .map(Theme::name)
+                .orElse(Theme.MD3_LIGHT.name());
+    }
+
+    private static String blankToNull(String value) {
+
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static LocalTime parseHourOrDefault(String value, String defaultValue) {
+
+        String candidate = value == null || value.isBlank() ? defaultValue : value.trim();
+
+        try {
+            return LocalTime.parse(candidate);
+
+        } catch (DateTimeParseException exception) {
+
+            return LocalTime.parse(defaultValue);
+        }
+    }
+
+    private static String nullToEmpty(String value) {
+
+        return value == null ? "" : value;
+    }
+
     @GetMapping
     public String showSettings(
             Principal principal,
@@ -186,12 +232,6 @@ public class WebSettingsController {
         model.addAttribute("selectedTheme", dto != null ? dto.getThemeSelected() : appPreferences.getTheme());
     }
 
-    private static void loadPasswordRestrictionsOnModel(Model model) {
-
-        model.addAttribute("minPasswordLength", MIN_PASSWORD_LENGTH);
-        model.addAttribute("maxPasswordLength", MAX_PASSWORD_LENGTH);
-    }
-
     private void loadAppInfoOnModel(Model model) {
 
         model.addAttribute("appVersion", appInformation.getVersionNumber());
@@ -223,45 +263,5 @@ public class WebSettingsController {
         model.addAttribute("phone", dto != null ? nullToEmpty(dto.getPhone()) : appPreferences.getBarberShopPhoneNumber());
         model.addAttribute("email", dto != null ? nullToEmpty(dto.getEmail()) : appPreferences.getBarberShopEmail());
         model.addAttribute("address", dto != null ? nullToEmpty(dto.getAddress()) : appPreferences.getBarberShopAddress());
-    }
-
-    private static List<String> buildHourOptions() {
-
-        return IntStream.range(0, 24)
-                .mapToObj(hour -> String.format("%02d:00", hour))
-                .toList();
-    }
-
-    private static String resolveWebTheme(String themeSelected) {
-
-        return Arrays.stream(Theme.values())
-                .filter(theme -> theme != Theme.CUSTOM)
-                .filter(theme -> theme.name().equals(themeSelected))
-                .findFirst()
-                .map(Theme::name)
-                .orElse(Theme.MD3_LIGHT.name());
-    }
-
-    private static String blankToNull(String value) {
-
-        return value == null || value.isBlank() ? null : value.trim();
-    }
-
-    private static LocalTime parseHourOrDefault(String value, String defaultValue) {
-
-        String candidate = value == null || value.isBlank() ? defaultValue : value.trim();
-
-        try {
-            return LocalTime.parse(candidate);
-
-        } catch (DateTimeParseException exception) {
-
-            return LocalTime.parse(defaultValue);
-        }
-    }
-
-    private static String nullToEmpty(String value) {
-
-        return value == null ? "" : value;
     }
 }

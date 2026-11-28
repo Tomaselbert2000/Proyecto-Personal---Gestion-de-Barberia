@@ -7,9 +7,7 @@ import lombok.*;
 
 import static com.presentation.constants.ConstraintViolationMessages.AppUserConstraintSubject.APP_PASSWORD_STRING;
 import static com.presentation.constants.ConstraintViolationMessages.AppUserConstraintSubject.APP_USERNAME_STRING;
-import static com.presentation.constants.ConstraintViolationMessages.MessagePredicates.MAX_NAME_SIZE;
-import static com.presentation.constants.ConstraintViolationMessages.MessagePredicates.NOT_BLANK;
-import static com.presentation.constants.ConstraintViolationMessages.MessagePredicates.NOT_NULL;
+import static com.presentation.constants.ConstraintViolationMessages.MessagePredicates.*;
 import static com.validation.common.CommonConstants.MAX_NAME_LENGTH;
 
 @Getter

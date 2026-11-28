@@ -547,7 +547,8 @@
                             </div>
                             <div class="form-field">
                                 <md-outlined-text-field id="adminPasswordField" label="Nueva Contraseña"
-                                                        name="adminPassword" placeholder="Mínimo 10 caracteres, al menos una mayúscula y un número."
+                                                        name="adminPassword"
+                                                        placeholder="Mínimo 10 caracteres, al menos una mayúscula y un número."
                                                         type="password"></md-outlined-text-field>
                             </div>
                             <div class="form-field">
@@ -705,7 +706,9 @@
 
     // Cambio en caliente del tema visual (equivalente a la transición de la versión de escritorio)
     function applyWebTheme(themeName) {
-        const apply = () => { document.documentElement.dataset.theme = themeName; };
+        const apply = () => {
+            document.documentElement.dataset.theme = themeName;
+        };
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (document.startViewTransition && !reduceMotion) {
             document.startViewTransition(apply);
@@ -783,7 +786,8 @@
         suggestPasswordButton.addEventListener('click', () => {
             const password = generatePassword(Math.round(passwordSlider.value));
             adminPasswordField.value = password;
-            if (navigator.clipboard) navigator.clipboard.writeText(password).catch(() => {});
+            if (navigator.clipboard) navigator.clipboard.writeText(password).catch(() => {
+            });
             showSnack('Contraseña generada exitosamente');
         });
     }

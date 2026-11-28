@@ -541,7 +541,7 @@
             const image = document.createElement('img');
             image.alt = 'Vista previa de la imagen del producto';
             image.src = objectUrl;
-            image.addEventListener('load', () => URL.revokeObjectURL(objectUrl), { once: true });
+            image.addEventListener('load', () => URL.revokeObjectURL(objectUrl), {once: true});
             preview.appendChild(image);
         });
     })();

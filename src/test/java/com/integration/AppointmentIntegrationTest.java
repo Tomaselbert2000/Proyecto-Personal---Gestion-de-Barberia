@@ -47,20 +47,17 @@ public class AppointmentIntegrationTest extends BaseIntegrationTest<
         AppointmentService,
         Appointment> {
 
-    @Autowired
-    private ClientRepository clientRepository;
-
-    @Autowired
-    private BarberServiceRepository barberServiceRepository;
-
-    @Autowired
-    private EmployeeRepository employeeRepository;
-
     private final Client client = buildValidClient();
     private final Employee employee = buildValidEmployee();
     private final Employee employee2 = buildAnotherValidEmployee();
     private final BarberService barberService = buildValidBarberService();
     private final BarberService barberService2 = buildAnotherValidBarberService();
+    @Autowired
+    private ClientRepository clientRepository;
+    @Autowired
+    private BarberServiceRepository barberServiceRepository;
+    @Autowired
+    private EmployeeRepository employeeRepository;
 
     @Override
     @BeforeEach

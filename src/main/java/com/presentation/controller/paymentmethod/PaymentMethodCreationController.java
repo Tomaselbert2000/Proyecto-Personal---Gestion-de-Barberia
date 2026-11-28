@@ -4,6 +4,7 @@ import com.dto.paymentmethod.PaymentMethodCreationDTO;
 import com.dto.paymentmethod.PaymentMethodInfoDTO;
 import com.enums.PaymentMethodModifierType;
 import com.presentation.controller.BaseCrudFormController;
+import com.presentation.support.view.ViewRedirectionHelper;
 import com.service.interfaces.PaymentMethodService;
 import io.github.palexdev.materialfx.controls.MFXButton;
 import javafx.fxml.FXML;
@@ -27,7 +28,6 @@ import static com.presentation.support.control.ComboBoxHelper.removeFirstItemFro
 import static com.presentation.support.control.UIBasicComponents.*;
 import static com.presentation.support.control.ValidationFormatter.setStringConverter;
 import static com.presentation.support.format.NumberParser.parseTextToDouble;
-import com.presentation.support.view.ViewRedirectionHelper;
 
 @Component
 public class PaymentMethodCreationController extends BaseCrudFormController<PaymentMethodCreationDTO, PaymentMethodInfoDTO> {
@@ -35,6 +35,20 @@ public class PaymentMethodCreationController extends BaseCrudFormController<Paym
     private final PaymentMethodService paymentMethodService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
+    @FXML
+    private AnchorPane anchorPane;
+    @FXML
+    private MFXButton
+            backButton,
+            resetFormButton,
+            saveButton;
+    @FXML
+    private TextField
+            nameField,
+            descriptionField,
+            priceModifierField;
+    @FXML
+    private ComboBox<PaymentMethodModifierType> modifierTypeCombo;
 
     public PaymentMethodCreationController(ApplicationContext applicationContext, PaymentMethodService paymentMethodService, ViewRedirectionHelper viewRedirectionHelper) {
 
@@ -42,24 +56,6 @@ public class PaymentMethodCreationController extends BaseCrudFormController<Paym
         this.paymentMethodService = paymentMethodService;
         this.viewRedirectionHelper = viewRedirectionHelper;
     }
-
-    @FXML
-    private AnchorPane anchorPane;
-
-    @FXML
-    private MFXButton
-            backButton,
-            resetFormButton,
-            saveButton;
-
-    @FXML
-    private TextField
-            nameField,
-            descriptionField,
-            priceModifierField;
-
-    @FXML
-    private ComboBox<PaymentMethodModifierType> modifierTypeCombo;
 
     @FXML
     public void initialize() {

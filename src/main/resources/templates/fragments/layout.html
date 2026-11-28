@@ -19,6 +19,7 @@
     <script type="module">
         import '@material/web/all.js';
         import {styles as typescaleStyles} from '@material/web/typography/md-typescale-styles.js';
+
         document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -217,7 +218,9 @@
             // Se deshabilitan luego de enviar para no alterar los datos del submit
             setTimeout(() => {
                 form.disabledControls = Array.from(form.querySelectorAll(submitControls));
-                form.disabledControls.forEach(control => { control.disabled = true; });
+                form.disabledControls.forEach(control => {
+                    control.disabled = true;
+                });
             }, 0);
         });
     });
@@ -227,7 +230,9 @@
         if (!event.persisted) return;
         document.querySelectorAll('form[data-submitting]').forEach(form => {
             delete form.dataset.submitting;
-            (form.disabledControls || []).forEach(control => { control.disabled = false; });
+            (form.disabledControls || []).forEach(control => {
+                control.disabled = false;
+            });
             form.disabledControls = null;
         });
     });
@@ -295,7 +300,7 @@
             if (el.dataset.initValue !== undefined) el.value = el.dataset.initValue;
         });
         form.querySelectorAll('[aria-invalid="true"]').forEach(el => el.removeAttribute('aria-invalid'));
-        form.dispatchEvent(new CustomEvent('formresetinplace', { bubbles: true }));
+        form.dispatchEvent(new CustomEvent('formresetinplace', {bubbles: true}));
     }
 
     window.addEventListener('load', () => {

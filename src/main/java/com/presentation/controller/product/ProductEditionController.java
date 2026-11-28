@@ -41,19 +41,9 @@ public class ProductEditionController extends BaseCrudFormController<ProductUpda
     private final ProductService productService;
 
     private final ViewRedirectionHelper viewRedirectionHelper;
-
-    public ProductEditionController(ApplicationContext applicationContext, ProductService productService, ViewRedirectionHelper viewRedirectionHelper) {
-
-        super(applicationContext);
-        this.productService = productService;
-        this.viewRedirectionHelper = viewRedirectionHelper;
-    }
-
     private String filePath = "";
-
     @FXML
     private AnchorPane anchorPane;
-
     @FXML
     private MFXButton
             backButton,
@@ -61,7 +51,6 @@ public class ProductEditionController extends BaseCrudFormController<ProductUpda
             removeImageButton,
             resetButton,
             saveButton;
-
     @FXML
     private TextField
             productName,
@@ -75,18 +64,21 @@ public class ProductEditionController extends BaseCrudFormController<ProductUpda
             maxDiscountPercentage,
             currentStockLevel,
             safetyStockLevel;
-
     @FXML
     private ComboBox<ProductCategory> productCategorySelector;
-
     @FXML
     private ComboBox<ProductPresentationUnit> productPresentationUnitSelector;
-
     @FXML
     private Label profitMarginValue;
-
     @FXML
     private ImageView productImagePreview;
+
+    public ProductEditionController(ApplicationContext applicationContext, ProductService productService, ViewRedirectionHelper viewRedirectionHelper) {
+
+        super(applicationContext);
+        this.productService = productService;
+        this.viewRedirectionHelper = viewRedirectionHelper;
+    }
 
     @FXML
     public void initialize(ProductInfoDTO infoDTO) {

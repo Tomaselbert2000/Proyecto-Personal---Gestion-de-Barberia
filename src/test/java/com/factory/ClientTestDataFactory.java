@@ -51,7 +51,7 @@ public class ClientTestDataFactory {
                 .build();
     }
 
-    public static Client buildAnotherValidClient(){
+    public static Client buildAnotherValidClient() {
 
         return Client.builder()
                 .clientID(ANOTHER_ID)

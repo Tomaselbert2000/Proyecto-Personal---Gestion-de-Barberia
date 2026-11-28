@@ -12,7 +12,7 @@ public class PriceFormatter {
         return CURRENCY_STRING_ARG + String.format(PRICE_FORMAT, price);
     }
 
-    public static String format(BigDecimal price){
+    public static String format(BigDecimal price) {
 
         return CURRENCY_STRING_ARG + String.format(PRICE_FORMAT, price);
     }
