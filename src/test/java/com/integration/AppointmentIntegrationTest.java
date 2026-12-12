@@ -123,12 +123,6 @@ public class AppointmentIntegrationTest extends BaseIntegrationTest<
         return service.getAppointmentInfo(id);
     }
 
-    @Override
-    protected Integer countEntityOcurrencesOnRepo() {
-
-        return repository.findAll().size();
-    }
-
     @Test
     @DisplayName("Dado un turno con datos correctos, se persistirá correctamente en la DB")
     void givenCreationDTOWithValidDataThenIsPersisted() {
