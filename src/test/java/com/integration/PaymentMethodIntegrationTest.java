@@ -14,23 +14,15 @@ import com.service.interfaces.PaymentMethodService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.provider.Arguments;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 import static com.factory.PaymentMethodTestDataFactory.*;
 import static com.test_constant.PaymentMethodTestConstants.ActiveInactiveTestConstants.*;
 import static com.test_constant.PaymentMethodTestConstants.ListTestConstants.*;
 import static com.test_constant.PaymentMethodTestConstants.LiveSearchConstants.LIVE_SEARCH_NAME_ACTIVA;
 import static com.test_constant.PaymentMethodTestConstants.LiveSearchConstants.MASTERCARD_SEARCH_NAME;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.ALL_PRICE_MODIFIERS;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.SPECIFIC_DESCUENTO_DESCRIPTION;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.SPECIFIC_DESCUENTO_NAME;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.SPECIFIC_NINGUNO_DESCRIPTION;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.SPECIFIC_NINGUNO_NAME;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.SPECIFIC_RECARGO_DESCRIPTION;
-import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.SPECIFIC_RECARGO_NAME;
+import static com.test_constant.PaymentMethodTestConstants.PriceModifierValuesConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,70 +34,10 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         PaymentMethodService,
         PaymentMethod> {
 
-    protected static Stream<Arguments> modifierTypesTestData() {
-        return Stream.of(
-                Arguments.of(SPECIFIC_RECARGO_NAME, SPECIFIC_RECARGO_DESCRIPTION, PaymentMethodModifierType.RECARGO, ALL_PRICE_MODIFIERS[2]),
-                Arguments.of(SPECIFIC_DESCUENTO_NAME, SPECIFIC_DESCUENTO_DESCRIPTION, PaymentMethodModifierType.DESCUENTO, ALL_PRICE_MODIFIERS[1]),
-                Arguments.of(SPECIFIC_NINGUNO_NAME, SPECIFIC_NINGUNO_DESCRIPTION, PaymentMethodModifierType.NINGUNO, ALL_PRICE_MODIFIERS[0])
-        );
-    }
-
-    protected static Stream<Arguments> activeInactiveTestData() {
-        return Stream.of(
-                Arguments.of(ACTIVE_TEST_NAMES[0], true),
-                Arguments.of(INACTIVE_TEST_NAMES[1], false)
-        );
-    }
-
-    protected static Stream<Arguments> deleteTestNames() {
-        return Stream.of(
-                Arguments.of(LIST_TEST_NAMES[0]),
-                Arguments.of(LIST_TEST_NAMES[1]),
-                Arguments.of(LIST_TEST_NAMES[2])
-        );
-    }
-
-    protected static Stream<Arguments> updateTestData() {
-        return Stream.of(
-                Arguments.of("Visa Original", "Mastercard", true, "Mastercard"),
-                Arguments.of("Visa Dup", "Visa Dup", true, "Visa Dup"),
-                Arguments.of("Visa Original", "Mastercard Dup", false, "Mastercard Dup")
-        );
-    }
-
-    protected static Stream<Arguments> toggleTestData() {
-        return Stream.of(
-                Arguments.of(true, false),
-                Arguments.of(false, true)
-        );
-    }
-
-    protected static Stream<Arguments> liveSearchNameTestData() {
-        return Stream.of(
-                Arguments.of(LIST_TEST_NAMES[0], LIST_TEST_NAMES[0], PaymentMethodModifierType.TODOS, ALL_PRICE_MODIFIERS[0], LIST_TEST_NAMES[0], null, null, 1),
-                Arguments.of(LIST_TEST_NAMES[1], LIST_TEST_NAMES[1], PaymentMethodModifierType.DESCUENTO, ALL_PRICE_MODIFIERS[1], LIST_TEST_NAMES[1], null, null, 1),
-                Arguments.of(LIST_TEST_NAMES[2], LIST_TEST_NAMES[2], PaymentMethodModifierType.RECARGO, ALL_PRICE_MODIFIERS[2], null, null, null, 0),
-                Arguments.of("Vis", LIST_TEST_NAMES[0], PaymentMethodModifierType.TODOS, ALL_PRICE_MODIFIERS[0], LIST_TEST_NAMES[0], null, null, 1)
-        );
-    }
-
-    protected static Stream<Arguments> liveSearchStatusTestData() {
-        return Stream.of(
-                Arguments.of(ACTIVE_TEST_NAMES[0], ACTIVE_TEST_NAMES[0], PaymentMethodModifierType.TODOS, ALL_PRICE_MODIFIERS[0], ACTIVE_TEST_NAMES[0], PaymentMethodStatus.ACTIVO, PaymentMethodStatus.ACTIVO, 1),
-                Arguments.of(INACTIVE_TEST_NAMES[1], INACTIVE_TEST_NAMES[1], PaymentMethodModifierType.DESCUENTO, ALL_PRICE_MODIFIERS[1], INACTIVE_TEST_NAMES[1], PaymentMethodStatus.INACTIVO, PaymentMethodStatus.INACTIVO, 1)
-        );
-    }
-
-    protected static Stream<Arguments> liveSearchModifierTestData() {
-        return Stream.of(
-                Arguments.of("Visa Recargo", SPECIFIC_RECARGO_DESCRIPTION, PaymentMethodModifierType.RECARGO, ALL_PRICE_MODIFIERS[2], "Visa Recargo", null, PaymentMethodModifierType.RECARGO, 1),
-                Arguments.of("Mastercard Descuento", SPECIFIC_DESCUENTO_DESCRIPTION, PaymentMethodModifierType.DESCUENTO, ALL_PRICE_MODIFIERS[1], "Mastercard Descuento", null, PaymentMethodModifierType.DESCUENTO, 1),
-                Arguments.of("PayPal Ninguno", SPECIFIC_NINGUNO_DESCRIPTION, PaymentMethodModifierType.NINGUNO, ALL_PRICE_MODIFIERS[0], "PayPal Ninguno", null, PaymentMethodModifierType.NINGUNO, 1)
-        );
-    }
-
     @Override
+    @BeforeEach
     protected void init() {
+
         creationDTO = buildValidPaymentMethodCreationDTO();
         updateDTO = buildValidPaymentMethodUpdateDTO();
     }
@@ -125,23 +57,13 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
     @Override
     protected void updateEntity(Long id, PaymentMethodUpdateDTO dto) {
 
+        service.updatePaymentMethod(id, dto);
     }
 
     @Override
     protected PaymentMethodInfoDTO getInfoDTO(Long id) {
 
-        return null;
-    }
-
-    @BeforeEach
-    public void beforeEach() {
-
-        init();
-    }
-
-    protected void setupEmptyRepository() {
-
-        repository.deleteAll();
+        return service.getPaymentMethod(id);
     }
 
     protected void registerPaymentMethod(
@@ -162,31 +84,6 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         assertEquals(1, list.size());
 
         return list.getFirst().getId();
-    }
-
-    protected PaymentMethodUpdateDTO createUpdateDTO(
-            String newName,
-            PaymentMethodModifierType modifierType,
-            Double priceModifier,
-            Boolean isActive
-    ) {
-
-        return PaymentMethodUpdateDTO.builder()
-                .newName(newName)
-                .newModifierType(modifierType)
-                .priceModifier(priceModifier)
-                .isActive(isActive)
-                .build();
-    }
-
-    protected void toggleStatusAndVerify(Long id, Boolean expectedState) {
-
-        service.togglePaymentMethodStatus(id);
-
-        var result = service.getPaymentMethodsList();
-
-        assertEquals(1, result.size());
-        assertEquals(expectedState, result.getFirst().getIsActive());
     }
 
     @Test
@@ -217,9 +114,11 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
 
         assertEquals(3, fullList.size());
 
-        assertEquals(LIST_TEST_NAMES[0], fullList.get(0).getName());
-        assertEquals(LIST_TEST_NAMES[1], fullList.get(1).getName());
-        assertEquals(LIST_TEST_NAMES[2], fullList.get(2).getName());
+        assertAll(
+                () -> assertEquals(LIST_TEST_NAMES[0], fullList.getFirst().getName()),
+                () -> assertEquals(LIST_TEST_NAMES[1], fullList.get(1).getName()),
+                () -> assertEquals(LIST_TEST_NAMES[2], fullList.get(2).getName())
+        );
     }
 
     @Test
@@ -282,6 +181,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         setupEmptyRepository();
 
         List<PaymentMethodInfoDTO> emptyList = service.getPaymentMethodsList();
+
         assertEquals(0, emptyList.size());
     }
 
@@ -306,10 +206,11 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
 
         List<PaymentMethodInfoDTO> fullList = service.getPaymentMethodsList();
 
-        assertEquals(2, fullList.size());
-
-        assertEquals(ACTIVE_TEST_NAMES[0], fullList.get(0).getName());
-        assertEquals(INACTIVE_TEST_NAMES[1], fullList.get(1).getName());
+        assertAll(
+                () -> assertEquals(2, fullList.size()),
+                () -> assertEquals(ACTIVE_TEST_NAMES[0], fullList.getFirst().getName()),
+                () -> assertEquals(INACTIVE_TEST_NAMES[1], fullList.get(1).getName())
+        );
     }
 
     @Test
@@ -471,9 +372,11 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
                 PaymentMethodModifierType.RECARGO
         );
 
-        assertEquals(1, filteredResults.size());
-        assertEquals("Visa Recargo", filteredResults.getFirst().getName());
-        assertEquals(PaymentMethodModifierType.RECARGO, filteredResults.getFirst().getModifierType());
+        assertAll(
+                () -> assertEquals(1, filteredResults.size()),
+                () -> assertEquals("Visa Recargo", filteredResults.getFirst().getName()),
+                () -> assertEquals(PaymentMethodModifierType.RECARGO, filteredResults.getFirst().getModifierType())
+        );
     }
 
     @Test
@@ -524,15 +427,18 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
                 PaymentMethodModifierType.RECARGO
         );
 
-        assertEquals(1, results.size());
-        assertEquals(LIVE_SEARCH_NAME_ACTIVA, results.getFirst().getName());
-        assertThat(results.getFirst().getIsActive()).isTrue();
-        assertEquals(PaymentMethodModifierType.RECARGO, results.getFirst().getModifierType());
+        assertAll(
+                () -> assertEquals(1, results.size()),
+                () -> assertEquals(LIVE_SEARCH_NAME_ACTIVA, results.getFirst().getName()),
+                () -> assertThat(results.getFirst().getIsActive()).isTrue(),
+                () -> assertEquals(PaymentMethodModifierType.RECARGO, results.getFirst().getModifierType())
+        );
     }
 
     @Test
     @DisplayName("Dado nombre que coincide con múltiples métodos de pago, al buscar en vivo, deberá retornar todos los resultados")
     void givenNameMatchingMultiplePaymentMethods_WhenLiveSearching_ThenReturnsAllMatchingResults() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -556,11 +462,12 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
 
         List<PaymentMethodInfoDTO> matchingResults = service.liveSearch(LIST_TEST_NAMES[0], null, null);
 
-        assertEquals(3, matchingResults.size());
-
-        assertEquals("Visa Classic", matchingResults.get(0).getName());
-        assertEquals("Visa Gold", matchingResults.get(1).getName());
-        assertEquals("Visa Infinite", matchingResults.get(2).getName());
+        assertAll(
+                () -> assertEquals(3, matchingResults.size()),
+                () -> assertEquals("Visa Classic", matchingResults.getFirst().getName()),
+                () -> assertEquals("Visa Gold", matchingResults.get(1).getName()),
+                () -> assertEquals("Visa Infinite", matchingResults.get(2).getName())
+        );
     }
 
     @Test
@@ -581,19 +488,23 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         service.updatePaymentMethod(id, updateDTO);
 
         List<PaymentMethodInfoDTO> updatedMethods = service.getPaymentMethodsList();
+
         assertEquals(1, updatedMethods.size());
 
         PaymentMethodInfoDTO updatedMethod = updatedMethods.getFirst();
-        assertEquals("Paypal", updatedMethod.getName());
-        assertEquals("Pasarela de pagos global", updatedMethod.getDescription());
-        assertEquals(PaymentMethodModifierType.DESCUENTO, updatedMethod.getModifierType());
-        assertEquals(0.10, updatedMethod.getPriceModifier(), 0.001);
-        assertTrue(true);
+
+        assertAll(
+                () -> assertEquals("Paypal", updatedMethod.getName()),
+                () -> assertEquals("Pasarela de pagos global", updatedMethod.getDescription()),
+                () -> assertEquals(PaymentMethodModifierType.DESCUENTO, updatedMethod.getModifierType()),
+                () -> assertEquals(0.10, updatedMethod.getPriceModifier(), 0.001)
+        );
     }
 
     @Test
     @DisplayName("Dado método de pago existente y nuevo nombre que ya existe en otro método, al actualizar, deberá lanzar DuplicatedPaymentMethodNameException")
     void givenExistingPaymentMethod_WhenUpdatingWithDuplicateName_ThenThrowsDuplicatedPaymentMethodNameException() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -610,7 +521,9 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         );
 
         List<PaymentMethodInfoDTO> createdMethods = service.getPaymentMethodsList();
+
         assertEquals(2, createdMethods.size());
+
         Long firstId = createdMethods.getFirst().getId();
 
         PaymentMethodUpdateDTO updateDTO = PaymentMethodUpdateDTO.builder()
@@ -626,6 +539,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
     @Test
     @DisplayName("Dado método de pago existente y nuevo nombre igual al actual, al actualizar, deberá permitir la actualización sin lanzar excepción")
     void givenExistingPaymentMethod_WhenUpdatingWithSameName_ThenAllowsUpdateWithoutThrowingException() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -634,6 +548,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
                 PaymentMethodModifierType.TODOS,
                 0.0
         );
+
         Long id = getFirstPaymentMethodId();
 
         PaymentMethodUpdateDTO updateDTO = PaymentMethodUpdateDTO.builder()
@@ -643,6 +558,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         assertDoesNotThrow(() -> service.updatePaymentMethod(id, updateDTO));
 
         List<PaymentMethodInfoDTO> updatedMethods = service.getPaymentMethodsList();
+
         assertEquals(1, updatedMethods.size());
         assertEquals("Visa Original", updatedMethods.getFirst().getName());
     }
@@ -650,6 +566,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
     @Test
     @DisplayName("Dado método de pago existente, al actualizar todos sus campos, deberá persistir todos los cambios")
     void givenExistingPaymentMethod_WhenUpdatingAllFields_ThenPersistsAllChanges() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -671,19 +588,26 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         service.updatePaymentMethod(id, updateDTO);
 
         List<PaymentMethodInfoDTO> updatedMethods = service.getPaymentMethodsList();
+
         assertEquals(1, updatedMethods.size());
 
         PaymentMethodInfoDTO updatedMethod = updatedMethods.getFirst();
-        assertEquals("Mastercard Nueva", updatedMethod.getName());
-        assertEquals("Tarjeta Mastercard nueva", updatedMethod.getDescription());
-        assertEquals(PaymentMethodModifierType.RECARGO, updatedMethod.getModifierType());
-        assertEquals(15.0, updatedMethod.getPriceModifier(), 0.001);
-        assertEquals(false, updatedMethod.getIsActive());
+
+        assertAll(
+                () -> assertEquals("Mastercard Nueva", updatedMethod.getName()),
+                () -> assertEquals("Mastercard Nueva", updatedMethod.getName()),
+                () -> assertEquals("Mastercard Nueva", updatedMethod.getName()),
+                () -> assertEquals("Tarjeta Mastercard nueva", updatedMethod.getDescription()),
+                () -> assertEquals(PaymentMethodModifierType.RECARGO, updatedMethod.getModifierType()),
+                () -> assertEquals(15.0, updatedMethod.getPriceModifier(), 0.001),
+                () -> assertEquals(false, updatedMethod.getIsActive())
+        );
     }
 
     @Test
     @DisplayName("Dado método de pago existente, al actualizar solo campos obligatorios dejando opcionales nulos, deberá permitir actualización parcial")
     void givenExistingPaymentMethod_WhenUpdatingWithNullableOptionalFields_ThenAllowsPartialUpdate() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -695,9 +619,13 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         Long id = getFirstPaymentMethodId();
 
         PaymentMethodInfoDTO originalMethod = service.getPaymentMethodsList().getFirst();
+
         String originalDescription = originalMethod.getDescription();
+
         PaymentMethodModifierType originalModifierType = originalMethod.getModifierType();
+
         Double originalPriceModifier = originalMethod.getPriceModifier();
+
         Boolean originalIsActive = originalMethod.getIsActive();
 
         PaymentMethodUpdateDTO updateDTO = PaymentMethodUpdateDTO.builder()
@@ -707,19 +635,24 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         service.updatePaymentMethod(id, updateDTO);
 
         List<PaymentMethodInfoDTO> updatedMethods = service.getPaymentMethodsList();
+
         assertEquals(1, updatedMethods.size());
 
         PaymentMethodInfoDTO updatedMethod = updatedMethods.getFirst();
-        assertEquals("Visa Actualizada", updatedMethod.getName());
-        assertEquals(originalDescription, updatedMethod.getDescription());
-        assertEquals(originalModifierType, updatedMethod.getModifierType());
-        assertEquals(originalPriceModifier, updatedMethod.getPriceModifier());
-        assertEquals(originalIsActive, updatedMethod.getIsActive());
+
+        assertAll(
+                () -> assertEquals("Visa Actualizada", updatedMethod.getName()),
+                () -> assertEquals(originalDescription, updatedMethod.getDescription()),
+                () -> assertEquals(originalModifierType, updatedMethod.getModifierType()),
+                () -> assertEquals(originalPriceModifier, updatedMethod.getPriceModifier()),
+                () -> assertEquals(originalIsActive, updatedMethod.getIsActive())
+        );
     }
 
     @Test
     @DisplayName("Dado método de pago existente, al eliminarlo, deberá eliminarlo correctamente de BD")
     void givenExistingPaymentMethod_WhenDeleting_ThenDeletesItCorrectlyFromDb() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -733,12 +666,14 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         service.deletePaymentMethod(id);
 
         List<PaymentMethodInfoDTO> deletedMethods = service.getPaymentMethodsList();
+
         assertEquals(0, deletedMethods.size());
     }
 
     @Test
     @DisplayName("Dado ID de método de pago que no existe, al intentar eliminarlo, deberá lanzar PaymentMethodNotFoundException")
     void givenNonExistingPaymentMethodID_WhenTryingToDelete_ThenThrowsPaymentMethodNotFoundException() {
+
         setupEmptyRepository();
 
         Long nonExistingId = 999L;
@@ -752,6 +687,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
     @Test
     @DisplayName("Dado método de pago activo existente por nombre, al hacer toggle de estado, deberá cambiarlo a inactivo")
     void givenActivePaymentMethodByName_WhenTogglingStatus_ThenChangesToInactive() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -765,6 +701,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         service.togglePaymentMethodStatus(id);
 
         List<PaymentMethodInfoDTO> toggledMethods = service.getPaymentMethodsList();
+
         assertEquals(1, toggledMethods.size());
         assertEquals(false, toggledMethods.getFirst().getIsActive());
     }
@@ -772,6 +709,7 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
     @Test
     @DisplayName("Dado método de pago inactivo existente por nombre, al hacer toggle de estado, deberá cambiarlo a activo")
     void givenInactivePaymentMethodByName_WhenTogglingStatus_ThenChangesToActive() {
+
         setupEmptyRepository();
 
         registerPaymentMethod(
@@ -785,11 +723,13 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
         PaymentMethodUpdateDTO inactiveDTO = PaymentMethodUpdateDTO.builder()
                 .isActive(false)
                 .build();
+
         service.updatePaymentMethod(id, inactiveDTO);
 
         service.togglePaymentMethodStatus(id);
 
         List<PaymentMethodInfoDTO> toggledMethods = service.getPaymentMethodsList();
+
         assertEquals(1, toggledMethods.size());
         assertEquals(true, toggledMethods.getFirst().getIsActive());
     }
@@ -798,24 +738,89 @@ public class PaymentMethodIntegrationTest extends BaseIntegrationTest<
     @DisplayName("Dado método de pago activo existente por ID, al hacer toggle de estado, deberá cambiarlo a inactivo")
     void givenActivePaymentMethodById_WhenTogglingStatus_ThenChangesToInactive() {
 
+        repository.deleteAll();
+
+        PaymentMethodCreationDTO creationDTO = buildPaymentMethodCreationDTO(
+                "Visa Activa ID",
+                "Tarjeta Visa activa por ID",
+                PaymentMethodModifierType.TODOS,
+                0.0
+        );
+        service.registerNewPaymentMethod(creationDTO);
+
+        List<PaymentMethodInfoDTO> createdMethods = service.getPaymentMethodsList();
+
+        assertEquals(1, createdMethods.size());
+        assertEquals(true, createdMethods.getFirst().getIsActive());
+
+        Long id = createdMethods.getFirst().getId();
+
+        service.togglePaymentMethodStatus(id);
+
+        List<PaymentMethodInfoDTO> toggledMethods = service.getPaymentMethodsList();
+
+        assertEquals(1, toggledMethods.size());
+        assertEquals(false, toggledMethods.getFirst().getIsActive());
     }
 
     @Test
     @DisplayName("Dado método de pago inactivo existente por ID, al hacer toggle de estado, deberá cambiarlo a activo")
     void givenInactivePaymentMethodById_WhenTogglingStatus_ThenChangesToActive() {
 
+        repository.deleteAll();
+
+        PaymentMethodCreationDTO creationDTO = buildPaymentMethodCreationDTO(
+                INACTIVE_TEST_NAMES[0],
+                INACTIVE_TEST_DESCRIPTIONS[0],
+                PaymentMethodModifierType.TODOS,
+                0.0
+        );
+
+        service.registerNewPaymentMethod(creationDTO);
+
+        List<PaymentMethodInfoDTO> createdMethods = service.getPaymentMethodsList();
+
+        Long id = createdMethods.getFirst().getId();
+
+        service.updatePaymentMethod(id, PaymentMethodUpdateDTO.builder().isActive(false).build());
+
+        List<PaymentMethodInfoDTO> afterUpdate = service.getPaymentMethodsList();
+
+        assertEquals(1, afterUpdate.size());
+        assertEquals(false, afterUpdate.getFirst().getIsActive());
+
+        service.togglePaymentMethodStatus(id);
+
+        List<PaymentMethodInfoDTO> toggledMethods = service.getPaymentMethodsList();
+
+        assertEquals(1, toggledMethods.size());
+        assertEquals(true, toggledMethods.getFirst().getIsActive());
     }
 
     @Test
     @DisplayName("Dado nombre de método de pago que no existe, al intentar hacer toggle por nombre, deberá lanzar PaymentMethodNotFoundException")
     void givenNonExistingPaymentMethodName_WhenTryingToToggleByName_ThenThrowsPaymentMethodNotFoundException() {
 
+        setupEmptyRepository();
+
+        assertThrows(
+                PaymentMethodNotFoundException.class,
+                () -> service.togglePaymentMethodStatus("Nombre Inexistente")
+        );
     }
 
     @Test
     @DisplayName("Dado ID de método de pago que no existe, al intentar hacer toggle por ID, deberá lanzar PaymentMethodNotFoundException")
     void givenNonExistingPaymentMethodId_WhenTryingToToggleById_ThenThrowsPaymentMethodNotFoundException() {
 
+        setupEmptyRepository();
+
+        Long nonExistingId = 999L;
+
+        assertThrows(
+                PaymentMethodNotFoundException.class,
+                () -> service.togglePaymentMethodStatus(nonExistingId)
+        );
     }
 
     @Test
