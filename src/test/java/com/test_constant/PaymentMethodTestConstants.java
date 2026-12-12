@@ -49,4 +49,109 @@ public final class PaymentMethodTestConstants {
         public static final String PAYMENT_METHOD_DESCRIPTION_TOO_LONG = RegexPatterns.returnLoremIpsum();
         public static final Double PAYMENT_METHOD_NEGATIVE_PRICE_MODIFIER_VALUE = -0.05;
     }
+
+    public static final class ListTestConstants {
+
+        public static final String[] LIST_TEST_NAMES = {
+                "Visa",
+                "Mastercard",
+                "American Express",
+                "PayPal"
+        };
+
+        public static final String[] LIST_TEST_DESCRIPTIONS = {
+                "Tarjeta Visa",
+                "Tarjeta Mastercard",
+                "Tarjeta American Express",
+                "PayPal"
+        };
+
+        public static final PaymentMethodModifierType[] LIST_TEST_MODIFIER_TYPES = {
+                PaymentMethodModifierType.TODOS,
+                PaymentMethodModifierType.DESCUENTO,
+                PaymentMethodModifierType.RECARGO,
+                PaymentMethodModifierType.NINGUNO
+        };
+
+        public static final Double[] LIST_TEST_PRICE_MODIFIERS = {
+                0.0,
+                5.0,
+                10.0,
+                0.0
+        };
+    }
+
+    public static final class LiveSearchConstants {
+
+        public static final String LIVE_SEARCH_NAME_PARTIAL = "Visa";
+        public static final String LIVE_SEARCH_NAME_ACTIVA = "Visa Activa";
+        public static final String LIVE_SEARCH_NAME_INACTIVA = "Visa Inactiva";
+
+        public static final String MASTERCARD_SEARCH_NAME = "Mastercard";
+        public static final String AMEX_SEARCH_NAME = "American Express";
+        public static final String PAYPAL_SEARCH_NAME = "PayPal";
+    }
+
+    public static final class ActiveInactiveTestConstants {
+
+        public static final String[] ACTIVE_TEST_NAMES = {
+                "Visa Activa",
+                "Mastercard Activa",
+                "American Express Activa",
+                "PayPal Activa"
+        };
+
+        public static final String[] ACTIVE_TEST_DESCRIPTIONS = {
+                "Tarjeta Visa activa",
+                "Tarjeta Mastercard activa",
+                "Tarjeta American Express activa",
+                "Tarjeta PayPal activa"
+        };
+
+        public static final String[] INACTIVE_TEST_NAMES = {
+                "Visa Inactiva",
+                "Mastercard Inactiva",
+                "American Express Inactiva",
+                "PayPal Inactiva"
+        };
+
+        public static final String[] INACTIVE_TEST_DESCRIPTIONS = {
+                "Tarjeta Visa inactiva",
+                "Tarjeta Mastercard inactiva",
+                "Tarjeta American Express inactiva",
+                "Tarjeta PayPal inactiva"
+        };
+    }
+
+    public static final class AllModifierTypesConstants {
+
+        public static final PaymentMethodModifierType[] ALL_MODIFIER_TYPES = {
+                PaymentMethodModifierType.TODOS,
+                PaymentMethodModifierType.DESCUENTO,
+                PaymentMethodModifierType.RECARGO,
+                PaymentMethodModifierType.NINGUNO
+        };
+    }
+
+    public static final class PriceModifierValuesConstants {
+
+        public static final Double[] ALL_PRICE_MODIFIERS = {
+                0.0,
+                5.0,
+                10.0,
+                1.0,
+                1.05,
+                1.1,
+                1.15
+        };
+
+        public static final String SPECIFIC_RECARGO_NAME = "Visa";
+        public static final String SPECIFIC_RECARGO_DESCRIPTION = "Tarjeta Visa con recargo";
+
+        public static final String SPECIFIC_DESCUENTO_NAME = "Mastercard";
+        public static final String SPECIFIC_DESCUENTO_DESCRIPTION = "Tarjeta Mastercard con descuento";
+
+        public static final String SPECIFIC_NINGUNO_NAME = "PayPal";
+        public static final String SPECIFIC_NINGUNO_DESCRIPTION = "PayPal sin modificador";
+    }
 }
