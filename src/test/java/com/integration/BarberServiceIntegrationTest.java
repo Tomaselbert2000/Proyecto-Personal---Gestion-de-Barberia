@@ -56,6 +56,12 @@ public class BarberServiceIntegrationTest extends BaseIntegrationTest<
     }
 
     @Override
+    protected void setupEmptyRepository() {
+
+        repository.deleteAll();
+    }
+
+    @Override
     protected BarberService getFirstEntityOnRepoList() {
 
         return repository.findAll().getFirst();
