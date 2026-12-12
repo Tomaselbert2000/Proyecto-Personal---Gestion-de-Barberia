@@ -38,6 +38,11 @@ public abstract class BaseIntegrationTest<Repository extends JpaRepository<Entit
 
     protected abstract void updateEntity(Long id, UpdateDTO dto);
 
+    protected void setupEmptyRepository(){
+
+        repository.deleteAll();
+    }
+
     protected Entity getFirstEntityOnRepoList() {
 
         return repository.findAll().getFirst();
