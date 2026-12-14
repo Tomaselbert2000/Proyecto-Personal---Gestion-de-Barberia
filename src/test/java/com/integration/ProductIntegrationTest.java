@@ -9,8 +9,10 @@ import com.enums.StockStatus;
 import com.exceptions.product.DuplicatedProductNameException;
 import com.exceptions.product.InvalidProductCurrentPriceException;
 import com.exceptions.product.ProductNotFoundException;
+import com.exceptions.sale.InsufficientProductStockException;
 import com.model.Product;
 import com.repository.ProductRepository;
+import com.service.implementation.ProductServiceImpl;
 import com.service.interfaces.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -240,60 +242,119 @@ public class ProductIntegrationTest extends BaseIntegrationTest<
     @DisplayName("Dado un producto con stock suficiente, al agregar stock, entonces el stock se incrementa")
     void givenProductWithSufficientStock_WhenAddingStock_ThenStockIsIncreased() {
 
+        createDefaultEntity();
+
+        var productOnRepo = getFirstEntityOnRepoList();
+
+        Long id = productOnRepo.getProductID();
+        Integer stockBeforeUpdate = productOnRepo.getCurrentStockLevel();
+
+        Integer quantityToAdd = 50;
+
+        service.updateProductStock(id, quantityToAdd, ProductServiceImpl.StockUpdateOperation.ADD);
+
+        Integer stockAfterUpdate = service.getProductInfo(id).getCurrentStockLevel();
+
+        assertEquals(stockBeforeUpdate + 50, stockAfterUpdate);
     }
 
     @Test
     @DisplayName("Dado un producto con stock suficiente, al quitar stock, entonces el stock se disminuye")
     void givenProductWithSufficientStock_WhenRemovingStock_ThenStockIsDecreased() {
 
+        createDefaultEntity();
+
+        var productOnRepo = getFirstEntityOnRepoList();
+
+        Long id = productOnRepo.getProductID();
+        Integer stockBeforeUpdate = productOnRepo.getCurrentStockLevel();
+
+        Integer quantityToRemove = 50;
+
+        service.updateProductStock(id, quantityToRemove, ProductServiceImpl.StockUpdateOperation.REMOVE);
+
+        Integer stockAfterUpdate = service.getProductInfo(id).getCurrentStockLevel();
+
+        assertEquals(stockBeforeUpdate - 50, stockAfterUpdate);
     }
 
     @Test
     @DisplayName("Dado un producto con stock insuficiente, al quitar stock, entonces se lanza InsufficientProductStockException")
     void givenProductWithInsufficientStock_WhenRemovingStock_ThenThrowsInsufficientProductStockException() {
 
-    }
+        createDefaultEntity();
 
-    @Test
-    @DisplayName("Dado un producto con cantidad null, al actualizar stock, entonces se lanza NullPointerException")
-    void givenProductWithNullQuantity_WhenUpdatingStock_ThenThrowsNullPointerException() {
+        var productOnRepo = getFirstEntityOnRepoList();
 
-    }
+        Long id = productOnRepo.getProductID();
+        Integer stockBeforeUpdate = productOnRepo.getCurrentStockLevel();
 
-    @Test
-    @DisplayName("Dado un producto con cantidad negativa, al actualizar stock, entonces se lanza IllegalArgumentException")
-    void givenProductWithNegativeQuantity_WhenUpdatingStock_ThenThrowsIllegalArgumentException() {
+        Integer quantityThatCantBeRemoved = 5000;
 
+        assertThrows(InsufficientProductStockException.class, () -> service.updateProductStock(id, quantityThatCantBeRemoved, ProductServiceImpl.StockUpdateOperation.REMOVE));
+
+        Integer stockAfterUpdate = service.getProductInfo(id).getCurrentStockLevel();
+
+        assertEquals(stockBeforeUpdate, stockAfterUpdate);
     }
 
     @Test
     @DisplayName("Dado un producto existente, al eliminar un producto, entonces el producto se elimina")
     void givenExistingProduct_WhenDeletingProduct_ThenProductIsRemoved() {
 
+        createDefaultEntity();
+
+        var productOnRepo = getFirstEntityOnRepoList();
+
+        Long id = productOnRepo.getProductID();
+
+        assertDoesNotThrow(() -> service.deleteProduct(id));
     }
 
     @Test
     @DisplayName("Dado un producto inexistente, al eliminar un producto, entonces se lanza ProductNotFoundException")
     void givenNonExistingProduct_WhenDeletingProduct_ThenThrowsProductNotFoundException() {
 
-    }
+        setupEmptyRepository();
 
-    @Test
-    @DisplayName("Dado un producto eliminado, al obtener la lista de productos, entonces el producto no está incluido")
-    void givenDeletedProduct_WhenGettingProductList_ThenProductIsNotIncluded() {
+        Long nonExistingProductId = 999L;
 
+        assertThrows(ProductNotFoundException.class, () -> service.deleteProduct(nonExistingProductId));
     }
 
     @Test
     @DisplayName("Dado un producto existente, al obtener un producto, entonces retorna la información del producto")
     void givenExistingProduct_WhenGettingProduct_ThenReturnsProductInfo() {
 
+        createDefaultEntity();
+
+        var productOnRepo = getFirstEntityOnRepoList();
+
+        Long id = productOnRepo.getProductID();
+
+        ProductInfoDTO productInfo = getInfoDTO(id);
+
+        assertAll(
+                () -> assertNotNull(productInfo),
+                () -> assertEquals(id, productInfo.getId()),
+                () -> assertEquals(productOnRepo.getName(), productInfo.getName()),
+                () -> assertEquals(productOnRepo.getProductCost(), productInfo.getProductCost()),
+                () -> assertEquals(productOnRepo.getCurrentPrice(), productInfo.getCurrentPrice()),
+                () -> assertEquals(productOnRepo.getCurrentStockLevel(), productInfo.getCurrentStockLevel()),
+                () -> assertEquals(productOnRepo.getSafetyStockLevel(), productInfo.getSafetyStockLevel()),
+                () -> assertEquals(productOnRepo.getStockStatus(), productInfo.getCurrentStockStatus())
+        );
     }
 
     @Test
     @DisplayName("Dado un producto inexistente, al obtener un producto, entonces se lanza ProductNotFoundException")
     void givenNonExistingProduct_WhenGettingProduct_ThenThrowsProductNotFoundException() {
 
+        setupEmptyRepository();
+
+        Long nonExistingProductId = 999L;
+
+        assertThrows(ProductNotFoundException.class, () -> getInfoDTO(nonExistingProductId));
     }
 
     @Test
@@ -306,6 +367,11 @@ public class ProductIntegrationTest extends BaseIntegrationTest<
     @DisplayName("Dado un producto inexistente, al obtener un producto para actualizar, entonces se lanza ProductNotFoundException")
     void givenNonExistingProduct_WhenGettingProductForUpdate_ThenThrowsProductNotFoundException() {
 
+        setupEmptyRepository();
+
+        Long nonExistingProductId = 999L;
+
+        assertThrows(ProductNotFoundException.class, () -> service.updateProduct(nonExistingProductId, updateDTO));
     }
 
     @Test
