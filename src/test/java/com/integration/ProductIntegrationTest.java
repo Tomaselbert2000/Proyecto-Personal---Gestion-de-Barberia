@@ -4,6 +4,9 @@ import com.abstract_test_class.BaseIntegrationTest;
 import com.dto.product.ProductCreationDTO;
 import com.dto.product.ProductInfoDTO;
 import com.dto.product.ProductUpdateDTO;
+import com.dto.stats.InventoryAlertStatsDTO;
+import com.dto.stats.ProductStockValueStatsDTO;
+import com.dto.stats.ProductTotalStockStatsDTO;
 import com.enums.ProductCategory;
 import com.enums.StockStatus;
 import com.exceptions.product.DuplicatedProductNameException;
@@ -22,6 +25,10 @@ import java.util.List;
 
 import static com.factory.ProductTestDataFactory.buildValidProductCreationDTO;
 import static com.factory.ProductTestDataFactory.buildValidProductUpdateDTO;
+import static com.test_constant.ProductTestConstants.CreationValidData.PRODUCT_COST;
+import static com.test_constant.ProductTestConstants.CreationValidData.PRODUCT_CURRENT_STOCK_LEVEL;
+import static com.test_constant.ProductTestConstants.UpdateValidData.NEW_PRODUCT_COST;
+import static com.test_constant.ProductTestConstants.UpdateValidData.NEW_PRODUCT_CURRENT_STOCK_LEVEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ProductIntegrationTest extends BaseIntegrationTest<
@@ -378,12 +385,34 @@ public class ProductIntegrationTest extends BaseIntegrationTest<
     @DisplayName("Dado un repositorio vacío, al obtener estadísticas de conteo y stock, entonces retorna estadísticas vacías")
     void givenEmptyRepository_WhenGettingProductCountAndStockStats_ThenReturnsEmptyStats() {
 
+        setupEmptyRepository();
+
+        ProductTotalStockStatsDTO statsDTO = service.getProductCountAndStockStats();
+        InventoryAlertStatsDTO alertStatsDTO = service.getInventoryAlertStat();
+
+        assertAll(
+                () -> assertNotNull(statsDTO),
+                () -> assertEquals(0L, statsDTO.getProductCount()),
+                () -> assertEquals(0L, statsDTO.getOnLowOrCriticalStockCount()),
+                () -> assertNotNull(alertStatsDTO),
+                () -> assertEquals(0L, alertStatsDTO.getLowStockProductsCount()),
+                () -> assertEquals(0L, alertStatsDTO.getOutOfStockProductsCount())
+        );
     }
 
     @Test
     @DisplayName("Dados productos existentes, al obtener estadísticas de conteo y stock, entonces retorna estadísticas válidas")
     void givenExistingProducts_WhenGettingProductCountAndStockStats_ThenReturnsValidStats() {
 
+        createDefaultEntity();
+
+        ProductTotalStockStatsDTO statsDTO = service.getProductCountAndStockStats();
+
+        assertAll(
+                () -> assertNotNull(statsDTO),
+                () -> assertEquals(1L, statsDTO.getProductCount(), "Debe haber 1 producto en el repositorio"),
+                () -> assertEquals(0L, statsDTO.getOnLowOrCriticalStockCount(), "El producto tiene stock EXCEDIDO, no debe contar como bajo/crítico")
+        );
     }
 
     @Test
@@ -414,5 +443,25 @@ public class ProductIntegrationTest extends BaseIntegrationTest<
     @DisplayName("Dados productos en stock, al obtener estadísticas de valor de stock, entonces retorna estadísticas válidas")
     void givenProductsInStock_WhenGettingProductStockValueStat_ThenReturnsValidStats() {
 
+        ProductCreationDTO firstProduct = buildValidProductCreationDTO();
+        ProductCreationDTO secondProduct = buildValidProductCreationDTO();
+
+        secondProduct.setName("Nuevo producto");
+        secondProduct.setProductCost(NEW_PRODUCT_COST);
+        secondProduct.setCurrentStockLevel(NEW_PRODUCT_CURRENT_STOCK_LEVEL);
+
+        service.registerNewProduct(firstProduct);
+        service.registerNewProduct(secondProduct);
+
+        ProductStockValueStatsDTO statsDTO = service.getProductStockValueStat();
+
+        double expectedTotalStockValue = (PRODUCT_COST * PRODUCT_CURRENT_STOCK_LEVEL) + (NEW_PRODUCT_COST * NEW_PRODUCT_CURRENT_STOCK_LEVEL);
+        int expectedTotalUnits = PRODUCT_CURRENT_STOCK_LEVEL + NEW_PRODUCT_CURRENT_STOCK_LEVEL;
+
+        assertAll(
+                () -> assertNotNull(statsDTO),
+                () -> assertEquals(expectedTotalStockValue, statsDTO.getTotalStockValue(), "El valor total del stock debe ser la suma de (costo × stock) de todos los productos"),
+                () -> assertEquals(expectedTotalUnits, statsDTO.getTotalUnits(), "El total de unidades debe ser la suma de todos los stocks actuales")
+        );
     }
 }
