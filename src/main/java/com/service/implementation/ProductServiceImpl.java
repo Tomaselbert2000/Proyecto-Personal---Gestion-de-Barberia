@@ -105,7 +105,7 @@ public class ProductServiceImpl implements ProductService {
 
         ProductTotalStockStatsDTO productTotalStockStatsDTO = productRepository.getProductCountAndStockLevelStats();
 
-        if (productTotalStockStatsDTO != null) {
+        if (productTotalStockStatsDTO != null && productTotalStockStatsDTO.getOnLowOrCriticalStockCount() != null) {
 
             return productTotalStockStatsDTO;
 
