@@ -5,6 +5,7 @@ import com.dto.product.ProductCreationDTO;
 import com.dto.product.ProductInfoDTO;
 import com.dto.product.ProductUpdateDTO;
 import com.dto.stats.InventoryAlertStatsDTO;
+import com.dto.stats.ProductMostSoldStatsDTO;
 import com.dto.stats.ProductStockValueStatsDTO;
 import com.dto.stats.ProductTotalStockStatsDTO;
 import com.enums.ProductCategory;
@@ -419,6 +420,15 @@ public class ProductIntegrationTest extends BaseIntegrationTest<
     @DisplayName("Dadas ventas vacías, al obtener estadísticas del producto más vendido, entonces retorna estadísticas vacías")
     void givenEmptySales_WhenGettingProductMostSoldStats_ThenReturnsEmptyStats() {
 
+        setupEmptyRepository();
+
+        ProductMostSoldStatsDTO statsDTO = service.getProductMostSoldStats();
+
+        assertAll(
+                () -> assertNotNull(statsDTO, "El DTO de estadísticas no debe ser null"),
+                () -> assertEquals("Sin datos", statsDTO.getProductName(), "Debe retornar 'Sin datos' cuando no hay ventas"),
+                () -> assertEquals(0L, statsDTO.getUnitsSold(), "Debe retornar 0 unidades vendidas cuando no hay ventas")
+        );
     }
 
     @Test
