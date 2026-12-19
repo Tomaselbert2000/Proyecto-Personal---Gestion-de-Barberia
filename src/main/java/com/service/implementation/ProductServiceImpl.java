@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import static com.dto.stats.EmptyStatDTOFactory.*;
+import static com.dto.stats.EmptyStatDTOFactory.emptyInventoryAlertStatsDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -86,12 +86,7 @@ public class ProductServiceImpl implements ProductService {
 
         List<ProductInfoDTO> mappedProducts = mapper.mapProductToInfoDTO(products);
 
-        if (selectedStatus == null) {
-
-            return mappedProducts;
-        }
-
-        return mappedProducts.stream().filter(productInfoDTO -> productInfoDTO.getCurrentStockStatus().equals(selectedStatus)).toList();
+        return filterByStockStatus(mappedProducts, selectedStatus);
     }
 
     @Override
@@ -103,61 +98,33 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductTotalStockStatsDTO getProductCountAndStockStats() {
 
-        ProductTotalStockStatsDTO productTotalStockStatsDTO = productRepository.getProductCountAndStockLevelStats();
+        ProductTotalStockStatsDTO stats = productRepository.getProductCountAndStockLevelStats();
 
-        if (productTotalStockStatsDTO != null && productTotalStockStatsDTO.getOnLowOrCriticalStockCount() != null) {
-
-            return productTotalStockStatsDTO;
-
-        } else {
-
-            return emptyProductTotalStockStatsDTO();
-        }
+        return returnStatsOrDefault(stats, EmptyStatDTOFactory::emptyProductTotalStockStatsDTO, this::isValidProductStats);
     }
 
     @Override
     public ProductMostSoldStatsDTO getProductMostSoldStats() {
 
-        List<ProductMostSoldStatsDTO> productMostSoldStatsDTOList = saleItemRepository.getProductsSaleStats();
+        List<ProductMostSoldStatsDTO> stats = saleItemRepository.getProductsSaleStats();
 
-        if (!productMostSoldStatsDTOList.isEmpty()) {
-
-            return productMostSoldStatsDTOList.getFirst();
-
-        } else {
-
-            return emptyProductMostSoldStatsDTO();
-        }
+        return returnListStatsOrDefault(stats, EmptyStatDTOFactory::emptyProductMostSoldStatsDTO);
     }
 
     @Override
     public ProductHighestRevenueStatsDTO getProductHighestRevenueStats() {
 
-        List<ProductHighestRevenueStatsDTO> productHighestRevenueStatsDTOS = saleItemRepository.getProductRevenueStats();
+        List<ProductHighestRevenueStatsDTO> stats = saleItemRepository.getProductRevenueStats();
 
-        if (!productHighestRevenueStatsDTOS.isEmpty()) {
-
-            return productHighestRevenueStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyProductHighestRevenueStatsDTO();
-        }
+        return returnListStatsOrDefault(stats, EmptyStatDTOFactory::emptyProductHighestRevenueStatsDTO);
     }
 
     @Override
     public ProductStockValueStatsDTO getProductStockValueStat() {
 
-        ProductStockValueStatsDTO productStockValueStatDTO = productRepository.getTotalStockValue();
+        ProductStockValueStatsDTO stats = productRepository.getTotalStockValue();
 
-        if (productStockValueStatDTO != null) {
-
-            return productStockValueStatDTO;
-
-        } else {
-
-            return emptyProductTotalStockValueStatDTO();
-        }
+        return returnStatsOrDefault(stats, EmptyStatDTOFactory::emptyProductTotalStockValueStatDTO);
     }
 
     @Override
@@ -165,19 +132,7 @@ public class ProductServiceImpl implements ProductService {
 
         List<InventoryAlertStatsDTO> inventoryAlertStatsDTOS = productRepository.getInventoryAlertStats();
 
-        if (!inventoryAlertStatsDTOS.isEmpty()) {
-
-            InventoryAlertStatsDTO statsDTO = inventoryAlertStatsDTOS.getFirst();
-
-            if (statsDTO.getLowStockProductsCount() == null) statsDTO.setLowStockProductsCount(0L);
-            if (statsDTO.getOutOfStockProductsCount() == null) statsDTO.setOutOfStockProductsCount(0L);
-
-            return statsDTO;
-
-        } else {
-
-            return emptyInventoryAlertStatsDTO();
-        }
+        return validateAndReturnInventoryAlert(inventoryAlertStatsDTOS);
     }
 
     @Override
@@ -185,9 +140,7 @@ public class ProductServiceImpl implements ProductService {
 
         List<Product> products = productRepository.liveSearchByName(productName);
 
-        if (!products.isEmpty()) return mapper.mapProductToInfoDTO(products);
-
-        return List.of();
+        return returnMappedProductsOrDefault(products);
     }
 
     @Override
@@ -204,22 +157,37 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = loadProduct(id);
 
-        if (quantity != null) {
+        validateStockUpdateOperation(quantity, product, operation);
 
-            if (operation == StockUpdateOperation.REMOVE && quantity > product.getCurrentStockLevel())
-                throw new InsufficientProductStockException();
+        product.updateStock(quantity, operation);
 
-            if (quantity < 0)
-                throw new IllegalArgumentException("No es posible ingresar valores negativos en operaciones de stock");
+        productRepository.save(product);
+    }
 
-            product.updateStock(quantity, operation);
+    private boolean isValidProductStats(ProductTotalStockStatsDTO stats) {
 
-            productRepository.save(product);
+        return stats.getOnLowOrCriticalStockCount() != null;
+    }
 
-        } else {
+    private List<ProductInfoDTO> filterByStockStatus(List<ProductInfoDTO> products, StockStatus selectedStatus) {
 
-            throw new NullPointerException("El valor ingresado como cantidad es NULL");
+        if (selectedStatus == null) {
+            return products;
         }
+
+        return products.stream()
+                .filter(product -> product.getCurrentStockStatus().equals(selectedStatus))
+                .toList();
+    }
+
+    private List<ProductInfoDTO> returnMappedProductsOrDefault(List<Product> products) {
+
+        if (!products.isEmpty()) {
+
+            return mapper.mapProductToInfoDTO(products);
+        }
+
+        return List.of();
     }
 
     private void checkNameAvailability(String name) {
@@ -246,8 +214,72 @@ public class ProductServiceImpl implements ProductService {
         return productRepository.findById(productID).orElseThrow(ProductNotFoundException::new);
     }
 
-    public enum StockUpdateOperation {
+    private void validateStockUpdateOperation(Integer quantity, Product product, StockUpdateOperation operation) {
 
+        if (quantity == null) {
+            throw new NullPointerException("El valor ingresado como cantidad es NULL");
+        }
+
+        if (quantity < 0) {
+            throw new IllegalArgumentException("No es posible ingresar valores negativos en operaciones de stock");
+        }
+
+        if (operation == StockUpdateOperation.REMOVE && quantity > product.getCurrentStockLevel()) {
+            throw new InsufficientProductStockException();
+        }
+    }
+
+    private InventoryAlertStatsDTO validateAndReturnInventoryAlert(List<InventoryAlertStatsDTO> inventoryAlertStatsDTOS) {
+
+        if (inventoryAlertStatsDTOS.isEmpty()) {
+            return emptyInventoryAlertStatsDTO();
+        }
+
+        InventoryAlertStatsDTO statsDTO = inventoryAlertStatsDTOS.getFirst();
+
+        validateAndSetInventoryStatsNulls(statsDTO);
+
+        return statsDTO;
+    }
+
+    private void validateAndSetInventoryStatsNulls(InventoryAlertStatsDTO statsDTO) {
+
+        if (statsDTO.getLowStockProductsCount() == null) {
+            statsDTO.setLowStockProductsCount(0L);
+        }
+
+        if (statsDTO.getOutOfStockProductsCount() == null) {
+            statsDTO.setOutOfStockProductsCount(0L);
+        }
+    }
+
+    private <T> T returnStatsOrDefault(T stats, java.util.function.Supplier<T> emptySupplier) {
+
+        if (stats != null) {
+            return stats;
+        }
+        return emptySupplier.get();
+    }
+
+    private <T> T returnStatsOrDefault(T stats, java.util.function.Supplier<T> emptySupplier, java.util.function.Predicate<T> validator) {
+
+        if (stats != null && validator.test(stats)) {
+            return stats;
+        }
+
+        return emptySupplier.get();
+    }
+
+    private <T> T returnListStatsOrDefault(java.util.List<T> stats, java.util.function.Supplier<T> emptySupplier) {
+
+        if (!stats.isEmpty()) {
+            return stats.getFirst();
+        }
+
+        return emptySupplier.get();
+    }
+
+    public enum StockUpdateOperation {
         ADD,
         REMOVE
     }
