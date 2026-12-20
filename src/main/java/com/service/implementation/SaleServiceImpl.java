@@ -32,9 +32,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import static com.dto.stats.EmptyStatDTOFactory.*;
+import static com.dto.stats.EmptyStatDTOFactory.emptyAverageSaleTicketStatDTO;
 import static com.presentation.constants.StringResource.DisplayString.NO_DATA;
 import static com.utils.time.TimeCalculation.*;
 import static com.validation.employee.EmployeeServiceValidationHelper.validateEmployeeIsActive;
@@ -70,7 +72,7 @@ public class SaleServiceImpl implements SaleService {
 
         validateEmployeeIsActive(employee);
 
-        checkIfPaymentMethodIsActive(paymentMethod);
+        validateIsActive(paymentMethod, InactivePaymentMethodException::new, PaymentMethod::getIsActive);
 
         List<Long> productIDs = generateProductIDsList(saleDto);
 
@@ -86,14 +88,7 @@ public class SaleServiceImpl implements SaleService {
 
         Sale newSale = generateSaleEntity(saleDto, client, employee, barberService, paymentMethod, saleItemList);
 
-        try {
-
-            saleRepository.saveAndFlush(newSale);
-
-        } catch (ObjectOptimisticLockingFailureException exception) {
-
-            throw new ConcurrentStockModificationException();
-        }
+        saveWithConcurrencyHandling(() -> saleRepository.saveAndFlush(newSale));
     }
 
     @Override
@@ -104,16 +99,11 @@ public class SaleServiceImpl implements SaleService {
 
         restoreStockFromSaleItemList(saleOnDB);
 
-        try {
-
-            saleRepository.delete(saleOnDB);
-
-            saleRepository.flush();
-
-        } catch (ObjectOptimisticLockingFailureException exception) {
-
-            throw new ConcurrentStockModificationException();
-        }
+        saveWithConcurrencyHandling(() -> {
+                    saleRepository.delete(saleOnDB);
+                    saleRepository.flush();
+                }
+        );
     }
 
     @Override
@@ -137,14 +127,7 @@ public class SaleServiceImpl implements SaleService {
 
         List<PaymentMethodUsageStatsDTO> paymentMethodUsageStatsDTOList = saleRepository.getPaymentMethodUsageStats();
 
-        if (!paymentMethodUsageStatsDTOList.isEmpty()) {
-
-            return paymentMethodUsageStatsDTOList.getFirst();
-
-        } else {
-
-            return emptyPaymentMethodUsageStatsDTO();
-        }
+        return returnFirstOrEmpty(paymentMethodUsageStatsDTOList, EmptyStatDTOFactory::emptyPaymentMethodUsageStatsDTO);
     }
 
     @Override
@@ -152,14 +135,7 @@ public class SaleServiceImpl implements SaleService {
 
         List<PaymentMethodRevenueStatsDTO> paymentMethodRevenueStatsDTOS = saleRepository.getPaymentMethodRevenueStats();
 
-        if (!paymentMethodRevenueStatsDTOS.isEmpty()) {
-
-            return paymentMethodRevenueStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyPaymentMethodRevenueStatsDTO();
-        }
+        return returnFirstOrEmpty(paymentMethodRevenueStatsDTOS, EmptyStatDTOFactory::emptyPaymentMethodRevenueStatsDTO);
     }
 
     @Override
@@ -175,14 +151,7 @@ public class SaleServiceImpl implements SaleService {
 
         List<EmployeeRevenueStatsDTO> employeeRevenueStatsDTOS = saleRepository.getEmployeeRevenueStats();
 
-        if (!employeeRevenueStatsDTOS.isEmpty()) {
-
-            return employeeRevenueStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyEmployeeRevenueStatsDTO();
-        }
+        return returnFirstOrEmpty(employeeRevenueStatsDTOS, EmptyStatDTOFactory::emptyEmployeeRevenueStatsDTO);
     }
 
     @Override
@@ -190,30 +159,17 @@ public class SaleServiceImpl implements SaleService {
 
         List<EmployeeServicesCompletedStatsDTO> employeeServicesCompletedStatsDTOS = saleRepository.getEmployeeServicesCompletedStats();
 
-        if (!employeeServicesCompletedStatsDTOS.isEmpty()) {
-
-            return employeeServicesCompletedStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyEmployeeServicesCompletedStatsDTO();
-        }
+        return returnFirstOrEmpty(employeeServicesCompletedStatsDTOS, EmptyStatDTOFactory::emptyEmployeeServicesCompletedStatsDTO);
     }
 
     @Override
     public Double getActiveEmployeesAverageServices() {
 
         Long currentlyActiveEmployees = employeeRepository.getActiveEmployees();
+
         long registeredSales = saleRepository.countByCanceledFalse();
 
-        if (currentlyActiveEmployees != 0L) {
-
-            return ((double) registeredSales / currentlyActiveEmployees);
-
-        } else {
-
-            return 0.0;
-        }
+        return (double) registeredSales / currentlyActiveEmployees;
     }
 
     @Override
@@ -221,14 +177,7 @@ public class SaleServiceImpl implements SaleService {
 
         List<BarberServiceSalesStatsDTO> barberServiceSalesStatsDTOS = saleRepository.getBarberServiceSalesStats();
 
-        if (!barberServiceSalesStatsDTOS.isEmpty()) {
-
-            return barberServiceSalesStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyBarberServiceSaleStatsDTO();
-        }
+        return returnFirstOrEmpty(barberServiceSalesStatsDTOS, EmptyStatDTOFactory::emptyBarberServiceSaleStatsDTO);
     }
 
     @Override
@@ -236,14 +185,7 @@ public class SaleServiceImpl implements SaleService {
 
         List<BarberServiceRevenueStatsDTO> barberServiceRevenueStatsDTOS = saleRepository.getBarberServiceRevenueStats();
 
-        if (!barberServiceRevenueStatsDTOS.isEmpty()) {
-
-            return barberServiceRevenueStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyBarberServiceRevenueStatsDTO();
-        }
+        return returnFirstOrEmpty(barberServiceRevenueStatsDTOS, EmptyStatDTOFactory::emptyBarberServiceRevenueStatsDTO);
     }
 
     @Override
@@ -251,14 +193,7 @@ public class SaleServiceImpl implements SaleService {
 
         List<BarberServiceUsageStatsDTO> barberServiceUsageStatsDTOS = saleRepository.getBarberServiceUsageStats();
 
-        if (!barberServiceUsageStatsDTOS.isEmpty()) {
-
-            return barberServiceUsageStatsDTOS.getFirst();
-
-        } else {
-
-            return emptyBarberServiceUsageStatsDTO();
-        }
+        return returnFirstOrEmpty(barberServiceUsageStatsDTOS, EmptyStatDTOFactory::emptyBarberServiceUsageStatsDTO);
     }
 
     @Override
@@ -297,12 +232,7 @@ public class SaleServiceImpl implements SaleService {
         Double averageSaleTotal = saleRepository.getSaleTotalAverage();
         Long extraSoldUnits = saleRepository.getSaleItemsTotalUnits();
 
-        if (averageSaleTotal == 0.0) return emptyAverageSaleTicketStatDTO();
-
-        return AverageSaleTicketStatDTO.builder()
-                .averageTicket(BigDecimal.valueOf(averageSaleTotal))
-                .extraSoldUnits(extraSoldUnits)
-                .build();
+        return averageSaleTicketStats(averageSaleTotal, extraSoldUnits);
     }
 
     @Override
@@ -368,43 +298,32 @@ public class SaleServiceImpl implements SaleService {
 
     private Sale loadSale(Long id) {
 
-        if (id == null) return null;
-
-        return saleRepository.findById(id).orElseThrow(SaleNotFoundException::new);
+        return loadOrThrow(id, SaleNotFoundException::new, saleRepository::findById);
     }
 
     private Client loadClient(Long clientID) {
 
-        return clientRepository.findById(clientID).orElseThrow(ClientNotFoundException::new);
+        return loadOrThrow(clientID, ClientNotFoundException::new, clientRepository::findById);
     }
 
     private Employee loadEmployee(Long employeeID) {
 
-        if (employeeID == null) return null;
-
-        return employeeRepository.findById(employeeID).orElseThrow(EmployeeNotFoundException::new);
+        return loadOrThrow(employeeID, EmployeeNotFoundException::new, employeeRepository::findById);
     }
 
     private BarberService loadBarberService(Long barberServiceID) {
 
-        if (barberServiceID == null) return null;
-
-        return barberServiceRepository.findById(barberServiceID).orElseThrow(BarberServiceNotFoundException::new);
+        return loadOrThrow(barberServiceID, BarberServiceNotFoundException::new, barberServiceRepository::findById);
     }
 
     private PaymentMethod loadPaymentMethod(Long paymentMethodID) {
 
-        return paymentMethodRepository.findById(paymentMethodID).orElseThrow(PaymentMethodNotFoundException::new);
+        return loadOrThrow(paymentMethodID, PaymentMethodNotFoundException::new, paymentMethodRepository::findById);
     }
 
     private void checkIfEmployeeIsNullAndBarberServiceNot(Employee employee, BarberService barberService) {
 
         if (employee == null && barberService != null) throw new EmployeeNotFoundException();
-    }
-
-    private void checkIfPaymentMethodIsActive(PaymentMethod paymentMethod) {
-
-        if (!paymentMethod.getIsActive()) throw new InactivePaymentMethodException();
     }
 
     private List<Long> generateProductIDsList(SaleCreationDTO saleDto) {
@@ -429,22 +348,29 @@ public class SaleServiceImpl implements SaleService {
 
     private void loadSaleItemListFromDTO(List<SaleItem> saleItemList, SaleCreationDTO saleDto, Map<Long, Product> productMap) {
 
-        for (ProductItemDTO itemDTO : saleDto.getProductsDetail()) {
+        saleDto.getProductsDetail().forEach(itemDTO -> {
+                    Product product = productMap.get(itemDTO.getProductID());
+                    updateStockWithValidation(product, itemDTO, saleItemList);
+                }
+        );
+    }
 
-            Product product = productMap.get(itemDTO.getProductID());
+    private void updateStockWithValidation(Product product, ProductItemDTO itemDTO, List<SaleItem> saleItemList) {
 
-            checkProductStock(product, itemDTO);
+        if (product.getCurrentStockLevel() < itemDTO.getQuantity()) {
 
-            saleItemList.add(
-                    SaleItem.builder()
-                            .product(product)
-                            .quantity(itemDTO.getQuantity())
-                            .unitPrice(product.getCurrentPrice())
-                            .build()
-            );
-
-            updateStock(product, itemDTO.getQuantity(), false);
+            throw new InsufficientProductStockException();
         }
+
+        SaleItem saleItem = SaleItem.builder()
+                .product(product)
+                .quantity(itemDTO.getQuantity())
+                .unitPrice(product.getCurrentPrice())
+                .build();
+
+        saleItemList.add(saleItem);
+
+        updateStock(product, itemDTO.getQuantity(), false);
     }
 
     private Sale generateSaleEntity(
@@ -460,18 +386,39 @@ public class SaleServiceImpl implements SaleService {
 
     }
 
-    private void checkProductStock(Product product, ProductItemDTO itemDTO) {
-
-        if (product.getCurrentStockLevel() < itemDTO.getQuantity()) throw new InsufficientProductStockException();
-    }
-
     private void restoreStockFromSaleItemList(Sale saleOnDB) {
 
         if (saleOnDB.getItems() == null) return;
 
-        for (SaleItem item : saleOnDB.getItems()) {
+        saleOnDB.getItems().forEach(item -> updateStock(item.getProduct(), item.getQuantity(), true));
+    }
 
-            updateStock(item.getProduct(), item.getQuantity(), true);
+    private <T> void validateIsActive(T entity, Supplier<RuntimeException> exceptionSupplier, Function<T, Boolean> isActiveChecker) {
+
+        if (!isActiveChecker.apply(entity)) throw exceptionSupplier.get();
+    }
+
+    private <T> T returnFirstOrEmpty(List<T> list, Supplier<T> emptySupplier) {
+
+        return list.isEmpty() ? emptySupplier.get() : list.getFirst();
+    }
+
+    private <T> T loadOrThrow(Long id, Supplier<? extends RuntimeException> exceptionSupplier, Function<Long, java.util.Optional<T>> loader) {
+
+        if (id == null) return null;
+
+        return loader.apply(id).orElseThrow(exceptionSupplier);
+    }
+
+    private void saveWithConcurrencyHandling(Runnable saveAction) {
+
+        try {
+
+            saveAction.run();
+
+        } catch (ObjectOptimisticLockingFailureException exception) {
+
+            throw new ConcurrentStockModificationException();
         }
     }
 
@@ -479,14 +426,16 @@ public class SaleServiceImpl implements SaleService {
 
         Integer currentStock = product.getCurrentStockLevel();
 
-        if (isRestoration) {
+        product.setCurrentStockLevel(isRestoration ? currentStock + quantity : currentStock - quantity);
+    }
 
-            product.setCurrentStockLevel(currentStock + quantity);
+    private AverageSaleTicketStatDTO averageSaleTicketStats(Double averageSaleTotal, Long extraSoldUnits) {
 
-        } else {
+        if (averageSaleTotal == 0.0) return emptyAverageSaleTicketStatDTO();
 
-            product.setCurrentStockLevel(currentStock - quantity);
-
-        }
+        return AverageSaleTicketStatDTO.builder()
+                .averageTicket(BigDecimal.valueOf(averageSaleTotal))
+                .extraSoldUnits(extraSoldUnits)
+                .build();
     }
 }
