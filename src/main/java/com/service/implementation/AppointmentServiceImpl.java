@@ -38,8 +38,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
-import static com.dto.stats.EmptyStatDTOFactory.*;
 import static com.utils.time.TimeCalculation.*;
 import static com.validation.employee.EmployeeServiceValidationHelper.validateEmployeeIsActive;
 
@@ -183,19 +184,19 @@ public class AppointmentServiceImpl implements AppointmentService {
 
         AppointmentTodayStatsDTO appointmentTodayStatsDTO = appointmentRepository.getAppointmentsTodayStats(getStartOfToday(), getEndOfToday());
 
-        if (appointmentTodayStatsDTO != null) {
+        appointmentTodayStatsDTO = handleNullWithDefaultStats(
+                appointmentTodayStatsDTO,
+                () -> AppointmentTodayStatsDTO.builder().build()
+        );
 
-            if (appointmentTodayStatsDTO.getTotalAmountAsFinished() == null)
-                appointmentTodayStatsDTO.setTotalAmountAsFinished(0L);
-            if (appointmentTodayStatsDTO.getAppointmentCount() == null)
-                appointmentTodayStatsDTO.setAppointmentCount(0L);
-
-            return appointmentTodayStatsDTO;
-
-        } else {
-
-            return emptyAppointmentTodayStatsDTO();
+        if (appointmentTodayStatsDTO.getTotalAmountAsFinished() == null) {
+            appointmentTodayStatsDTO.setTotalAmountAsFinished(0L);
         }
+        if (appointmentTodayStatsDTO.getAppointmentCount() == null) {
+            appointmentTodayStatsDTO.setAppointmentCount(0L);
+        }
+
+        return appointmentTodayStatsDTO;
     }
 
     @Override
@@ -203,19 +204,19 @@ public class AppointmentServiceImpl implements AppointmentService {
 
         AppointmentTomorrowStatsDTO appointmentTomorrowStatsDTO = appointmentRepository.getPendingAppointmentsStats(LocalDateTime.now());
 
-        if (appointmentTomorrowStatsDTO != null) {
+        appointmentTomorrowStatsDTO = handleNullWithDefaultStats(
+                appointmentTomorrowStatsDTO,
+                () -> AppointmentTomorrowStatsDTO.builder().build()
+        );
 
-            if (appointmentTomorrowStatsDTO.getScheduledAppointmentsTomorrow() == null)
-                appointmentTomorrowStatsDTO.setScheduledAppointmentsTomorrow(0L);
-            if (appointmentTomorrowStatsDTO.getTotalPendingAppointments() == null)
-                appointmentTomorrowStatsDTO.setTotalPendingAppointments(0L);
-
-            return appointmentTomorrowStatsDTO;
-
-        } else {
-
-            return emptyAppointmentTomorrowStatsDTO();
+        if (appointmentTomorrowStatsDTO.getScheduledAppointmentsTomorrow() == null) {
+            appointmentTomorrowStatsDTO.setScheduledAppointmentsTomorrow(0L);
         }
+        if (appointmentTomorrowStatsDTO.getTotalPendingAppointments() == null) {
+            appointmentTomorrowStatsDTO.setTotalPendingAppointments(0L);
+        }
+
+        return appointmentTomorrowStatsDTO;
     }
 
     @Override
@@ -228,18 +229,19 @@ public class AppointmentServiceImpl implements AppointmentService {
                 getEndOfCurrentMonth().minusMonths(1).atTime(LAST_SECOND_OF_DAY)
         );
 
-        if (comparisonStats != null) {
+        comparisonStats = handleNullWithDefaultStats(
+                comparisonStats,
+                () -> AppointmentMonthlyComparisonDTO.builder().build()
+        );
 
-            if (comparisonStats.getCurrentMonthAppointments() == null) comparisonStats.setCurrentMonthAppointments(0L);
-            if (comparisonStats.getPreviousMonthAppointments() == null)
-                comparisonStats.setPreviousMonthAppointments(0L);
-
-            return comparisonStats;
-
-        } else {
-
-            return emptyAppointmentMonthlyComparisonDTO();
+        if (comparisonStats.getCurrentMonthAppointments() == null) {
+            comparisonStats.setCurrentMonthAppointments(0L);
         }
+        if (comparisonStats.getPreviousMonthAppointments() == null) {
+            comparisonStats.setPreviousMonthAppointments(0L);
+        }
+
+        return comparisonStats;
     }
 
     @Override
@@ -260,18 +262,19 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .totalAppointmentsThisMonth(totalAppointmentsThisMonth)
                 .build();
 
-        if (canceledStatsDTO != null) {
+        canceledStatsDTO = handleNullWithDefaultStats(
+                canceledStatsDTO,
+                () -> AppointmentCanceledStatsDTO.builder().build()
+        );
 
-            Double cancelationPercentage = ((double) canceledStatsDTO.getCanceledAppointmentThisMonth() / canceledStatsDTO.getTotalAppointmentsThisMonth()) * 100;
+        Double cancelationPercentage = calculateCancellationPercentage(
+                canceledStatsDTO.getCanceledAppointmentThisMonth(),
+                canceledStatsDTO.getTotalAppointmentsThisMonth()
+        );
 
-            canceledStatsDTO.setCanceledAppointmentPercentage(cancelationPercentage);
+        canceledStatsDTO.setCanceledAppointmentPercentage(cancelationPercentage);
 
-            return canceledStatsDTO;
-
-        } else {
-
-            return emptyAppointmentCanceledStatsDTO();
-        }
+        return canceledStatsDTO;
     }
 
     @Override
@@ -285,16 +288,10 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .expectedIncomeSumForToday(expectedIncomeByBarberServicePricesToday)
                 .build();
 
-        double average;
-
-        if (appointmentsTodayCount == 0) {
-
-            average = 0.0;
-
-        } else {
-
-            average = expectedIncomeByBarberServicePricesToday / appointmentsTodayCount;
-        }
+        double average = calculateAverageWithNullHandling(
+                expectedIncomeByBarberServicePricesToday,
+                appointmentsTodayCount == null || appointmentsTodayCount == 0 ? 0L : appointmentsTodayCount
+        );
 
         expectedIncomeStatDTO.setAverageTicket(average);
 
@@ -408,58 +405,120 @@ public class AppointmentServiceImpl implements AppointmentService {
         return appointmentRepository.findById(appointmentID).orElseThrow(AppointmentNotFoundException::new);
     }
 
-    private void applyStatusChangeIfPresent(Appointment appointmentToUpdate, AppointmentStatus newStatus, LocalDateTime newStartDateTime, LocalDateTime newEndDateTime) {
+    private double calculateAverageWithNullHandling(Double numerator, Long denominator) {
+
+        if (denominator == null || denominator == 0) {
+
+            return 0.0;
+        }
+
+        return numerator == null ? 0.0 : numerator / denominator;
+    }
+
+    private double calculateCancellationPercentage(Long canceled, Long total) {
+
+        if (total == null || total == 0) {
+
+            return 0.0;
+        }
+
+        return ((double) (canceled == null ? 0 : canceled) / total) * 100;
+    }
+
+    private void applyStatusChangeIfPresent(
+            Appointment appointmentToUpdate,
+            AppointmentStatus newStatus,
+            LocalDateTime newStartDateTime,
+            LocalDateTime newEndDateTime
+    ) {
 
         if (newStatus != null) {
+
             appointmentToUpdate.changeStatus(newStatus);
+
         } else if (newStartDateTime != null || newEndDateTime != null) {
+
             appointmentToUpdate.changeStatus(AppointmentStatus.REPROGRAMADO);
         }
     }
 
-    private void checkEmployeeAvailabilityForCreation(Employee employee, LocalDateTime startDateTime, LocalDateTime endDateTime) {
+    private void checkEmployeeAvailabilityForCreation(
+            Employee employee,
+            LocalDateTime startDateTime,
+            LocalDateTime endDateTime
+    ) {
 
-        if (appointmentRepository.existsOverlappingAppointmentOnCreate(employee.getEmployeeID(), startDateTime, endDateTime))
-            throw new EmployeeNotAvailableException();
+        checkEmployeeAvailability(employee, startDateTime, endDateTime, null);
     }
 
-    private void checkEmployeeAvailabilityForUpdate(Employee employee, LocalDateTime newStartDateTime, LocalDateTime newEndDateTime, Long appointmentID) {
+    private void checkEmployeeAvailabilityForUpdate(
+            Employee employee,
+            LocalDateTime newStartDateTime,
+            LocalDateTime newEndDateTime,
+            Long appointmentID) {
+        checkEmployeeAvailability(employee, newStartDateTime, newEndDateTime, appointmentID
+        );
+    }
 
-        if (appointmentRepository.existsOverlappingAppointmentOnUpdate(employee.getEmployeeID(), newStartDateTime, newEndDateTime, appointmentID))
+    private void checkEmployeeAvailability(
+            Employee employee,
+            LocalDateTime startDateTime,
+            LocalDateTime endDateTime,
+            Long existingAppointmentId
+    ) {
+
+        boolean hasOverlap = existingAppointmentId == null
+                ? appointmentRepository.existsOverlappingAppointmentOnCreate(employee.getEmployeeID(), startDateTime, endDateTime)
+                : appointmentRepository.existsOverlappingAppointmentOnUpdate(employee.getEmployeeID(), startDateTime, endDateTime, existingAppointmentId);
+
+        if (hasOverlap) {
+
             throw new EmployeeNotAvailableException();
+        }
     }
 
     private Employee resolveIfEmployeeWasModified(Appointment appointmentToUpdate, Long newEmployeeID) {
 
-        Employee currentAssignedEmployee = appointmentToUpdate.getEmployee();
-
-        if (newEmployeeID == null) {
-
-            return currentAssignedEmployee;
-        }
-
-        if (currentAssignedEmployee != null && currentAssignedEmployee.getEmployeeID().equals(newEmployeeID)) {
-
-            return currentAssignedEmployee;
-        }
-
-        return loadEmployee(newEmployeeID);
+        return resolveIfModified(
+                appointmentToUpdate.getEmployee(),
+                newEmployeeID,
+                Employee::getEmployeeID,
+                () -> loadEmployee(newEmployeeID)
+        );
     }
 
     private BarberService resolveIfBarberServiceWasModified(Appointment appointmentToUpdate, Long newBarberserviceID) {
 
-        BarberService currentAssignedService = appointmentToUpdate.getBarberservice();
+        return resolveIfModified(
+                appointmentToUpdate.getBarberservice(),
+                newBarberserviceID,
+                BarberService::getBarbershopServiceID,
+                () -> loadBarberService(newBarberserviceID)
+        );
+    }
 
-        if (newBarberserviceID == null) {
+    private <T> T resolveIfModified(T current, Long newId, Function<T, Long> idExtractor, Supplier<T> loader) {
 
-            return currentAssignedService;
+        if (newId == null) {
+
+            return current;
         }
+        if (current != null && idExtractor.apply(current).equals(newId)) {
 
-        if (currentAssignedService != null && currentAssignedService.getBarbershopServiceID().equals(newBarberserviceID)) {
-
-            return currentAssignedService;
+            return current;
         }
+        return loader.get();
+    }
 
-        return loadBarberService(newBarberserviceID);
+    private <T> T handleNullWithDefaultStats(T statsDTO, Supplier<T> emptyFactory) {
+
+        if (statsDTO != null) {
+
+            return statsDTO;
+
+        } else {
+
+            return emptyFactory.get();
+        }
     }
 }
