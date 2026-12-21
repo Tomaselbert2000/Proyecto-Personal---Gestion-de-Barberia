@@ -21,6 +21,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.function.BooleanSupplier;
+
 @Service
 @RequiredArgsConstructor
 public class AppUserServiceImpl implements AppUserService, UserDetailsService {
@@ -36,13 +38,12 @@ public class AppUserServiceImpl implements AppUserService, UserDetailsService {
 
         validator.validateDTO(appUserCreationDTO);
 
-        checkIfUsernameIsAlreadyTaken(appUserCreationDTO.getUsername());
+        checkUsernameAvailability(appUserCreationDTO.getUsername(),
+                () -> appUserRepository.existsByUsername(appUserCreationDTO.getUsername()));
 
         AppUser newUser = appUserMapper.mapAppUserCreationDTOtoEntity(appUserCreationDTO);
 
-        String encodedPassword = encodePassword(newUser.getPassword());
-
-        newUser.setPassword(encodedPassword);
+        newUser.setPassword(encodePassword(newUser.getPassword()));
 
         appUserRepository.save(newUser);
     }
@@ -51,17 +52,17 @@ public class AppUserServiceImpl implements AppUserService, UserDetailsService {
     @Transactional
     public void deleteAppUser(Long appUserId) {
 
-        AppUser appUserOnDB = loadAppUser(appUserId);
+        AppUser existingAppUser = loadAppUser(appUserId);
 
-        appUserRepository.delete(appUserOnDB);
+        appUserRepository.delete(existingAppUser);
     }
 
     @Override
     public AppUserInfoDTO getAppUserById(Long appUserId) {
 
-        AppUser appUserOnDB = loadAppUser(appUserId);
+        AppUser existingAppUser = loadAppUser(appUserId);
 
-        return appUserMapper.mapAppUserToInfoDTO(appUserOnDB);
+        return appUserMapper.mapAppUserToInfoDTO(existingAppUser);
     }
 
     @Override
@@ -72,7 +73,8 @@ public class AppUserServiceImpl implements AppUserService, UserDetailsService {
 
         validator.validateDTO(updateDTO);
 
-        checkIfUsernameIsAlreadyTakenForUpdate(updateDTO.getUsername(), existingAppUser.getUserId());
+        checkUsernameAvailability(updateDTO.getUsername(),
+                () -> appUserRepository.existsByUsernameAndUserIdNot(updateDTO.getUsername(), existingAppUser.getUserId()));
 
         appUserMapper.mapAppUserUpdateDTOtoEntity(updateDTO, existingAppUser);
 
@@ -85,20 +87,19 @@ public class AppUserServiceImpl implements AppUserService, UserDetailsService {
     @Transactional
     public void updateCredentials(String currentUsername, CredentialsUpdateDTO credentialsUpdateDTO) {
 
-        AppUser appUserOnDB = appUserRepository.findByUsername(currentUsername)
-                .orElseThrow(AppUserNotFoundException::new);
+        AppUser existingAppUser = loadAppUserByUsername(currentUsername);
 
-        appUserOnDB.setPassword(encodePassword(credentialsUpdateDTO.getPassword()));
+        existingAppUser.setPassword(encodePassword(credentialsUpdateDTO.getPassword()));
 
-        appUserRepository.save(appUserOnDB);
+        appUserRepository.save(existingAppUser);
     }
 
     @Override
     public Boolean signIn(String username, String password) {
 
-        AppUser userOnDB = appUserRepository.findByUsername(username).orElseThrow(AppUserNotFoundException::new);
+        AppUser existingAppUser = loadAppUserByUsername(username);
 
-        return passwordEncoder.matches(password, userOnDB.getPassword());
+        return passwordEncoder.matches(password, existingAppUser.getPassword());
     }
 
     private AppUser loadAppUser(Long appUserId) {
@@ -106,19 +107,16 @@ public class AppUserServiceImpl implements AppUserService, UserDetailsService {
         return appUserRepository.findById(appUserId).orElseThrow(AppUserNotFoundException::new);
     }
 
-    private void checkIfUsernameIsAlreadyTaken(String username) {
+    private AppUser loadAppUserByUsername(String username) {
 
-        if (username != null) {
-
-            if (appUserRepository.existsByUsername(username)) throw new UsernameTakenException();
-        }
+        return appUserRepository.findByUsername(username).orElseThrow(AppUserNotFoundException::new);
     }
 
-    private void checkIfUsernameIsAlreadyTakenForUpdate(String username, Long userId) {
+    private void checkUsernameAvailability(String username, BooleanSupplier usernameAlreadyTaken) {
 
         if (username != null) {
 
-            if (appUserRepository.existsByUsernameAndUserIdNot(username, userId)) throw new UsernameTakenException();
+            if (usernameAlreadyTaken.getAsBoolean()) throw new UsernameTakenException();
         }
     }
 
@@ -136,21 +134,19 @@ public class AppUserServiceImpl implements AppUserService, UserDetailsService {
 
         if (updateDTO.getPassword() != null && !updateDTO.getPassword().isEmpty()) {
 
-            String encodedPassword = encodePassword(updateDTO.getPassword());
-
-            existingAppUser.setPassword(encodedPassword);
+            existingAppUser.setPassword(encodePassword(updateDTO.getPassword()));
         }
     }
 
     @Override
     public @NonNull UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
 
-        AppUser appUser = appUserRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
+        AppUser existingAppUser = appUserRepository.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException(username));
 
         return User.builder()
-                .username(appUser.getUsername())
-                .password(appUser.getPassword())
-                .roles(appUser.getHasAdminRights() ? "ADMIN" : "USER")
+                .username(existingAppUser.getUsername())
+                .password(existingAppUser.getPassword())
+                .roles(existingAppUser.getHasAdminRights() ? "ADMIN" : "USER")
                 .build();
     }
 }
