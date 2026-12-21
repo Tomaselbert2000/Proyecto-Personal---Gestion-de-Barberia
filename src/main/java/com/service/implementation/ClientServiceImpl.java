@@ -22,9 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 import static com.dto.stats.EmptyStatDTOFactory.*;
-import static com.utils.time.TimeCalculation.*;
+import static com.utils.time.TimeCalculation.getCurrentDate;
+import static com.utils.time.TimeCalculation.getEndOfCurrentMonth;
 
 @Service
 @RequiredArgsConstructor
@@ -44,29 +46,30 @@ public class ClientServiceImpl implements ClientService {
 
         checkNationalIDCardNumberAvailability(dto.getNationalIdentityCardNumber());
 
-        checkEmailAvailabilityForCreation(dto.getEmail());
+        checkEmailAvailability(() -> clientRepository.existsByEmail(dto.getEmail()));
 
-        checkPhoneNumberListForCreation(dto.getPhoneNumbersList());
+        checkPhoneNumberListAvailability(
+                () -> clientRepository.existsByAnyPhoneNumberInList(dto.getPhoneNumbersList()));
 
         LocalDate registrationDate = getCurrentDate();
 
         clientRepository.save(mapper.mapClientCreationDTOtoEntity(dto, registrationDate));
     }
 
-
     @Override
     @Transactional
     public void deleteClient(String nicn) {
 
-        Client clientToDelete = loadClient(nicn);
+        Client client = loadClient(nicn);
 
-        clientRepository.delete(clientToDelete);
+        clientRepository.delete(client);
     }
 
     @Override
+    @Transactional
     public void deleteClient(Long id) {
 
-        Client client = clientRepository.findById(id).orElseThrow(ClientNotFoundException::new);
+        Client client = loadClient(id);
 
         clientRepository.delete(client);
     }
@@ -75,50 +78,30 @@ public class ClientServiceImpl implements ClientService {
     @Transactional
     public void updateClient(String nicn, ClientUpdateDTO dto) {
 
-        Client client = loadClient(nicn);
-
-        validator.validateDTO(dto);
-
-        checkNationalIDCardNumberAvailability(client.getClientID(), dto.getNationalIdentityCardNumber());
-
-        checkEmailAvailabilityForUpdate(dto.getEmail(), client.getClientID());
-
-        checkPhoneNumberListForUpdate(dto.getPhoneNumbersList(), client.getClientID());
-
-        clientRepository.save(mapper.mapClientUpdateDTOtoEntity(client, dto));
+        applyClientUpdate(loadClient(nicn), dto);
     }
 
     @Override
     @Transactional
     public void updateClient(Long clientID, ClientUpdateDTO dto) {
 
-        Client client = clientRepository.findById(clientID).orElseThrow(ClientNotFoundException::new);
-
-        validator.validateDTO(dto);
-
-        checkNationalIDCardNumberAvailability(client.getClientID(), dto.getNationalIdentityCardNumber());
-
-        checkEmailAvailabilityForUpdate(dto.getEmail(), client.getClientID());
-
-        checkPhoneNumberListForUpdate(dto.getPhoneNumbersList(), client.getClientID());
-
-        clientRepository.save(mapper.mapClientUpdateDTOtoEntity(client, dto));
+        applyClientUpdate(loadClient(clientID), dto);
     }
 
     @Override
     public ClientInfoDTO getClientInfo(String nicn) {
 
-        Client clientOnDB = loadClient(nicn);
+        Client client = loadClient(nicn);
 
-        return mapper.mapClientToInfoDTO(clientOnDB);
+        return mapper.mapClientToInfoDTO(client);
     }
 
     @Override
     public ClientInfoDTO getClientInfo(Long id) {
 
-        Client clientOnDB = clientRepository.findById(id).orElseThrow(ClientNotFoundException::new);
+        Client client = loadClient(id);
 
-        return mapper.mapClientToInfoDTO(clientOnDB);
+        return mapper.mapClientToInfoDTO(client);
     }
 
     @Override
@@ -131,37 +114,26 @@ public class ClientServiceImpl implements ClientService {
     public ClientAcquisitionStatsDTO getClientStatsVsLastMonth() {
 
         Long clientsRegisteredDuringThisMonth = clientRepository.getClientCountByRegistrationDateRange(
-                getStartOfCurrentMonth(),
+                resolveRegistrationDateLimit(RegistrationDateRange.ESTE_MES),
                 getEndOfCurrentMonth());
 
+        LocalDate date = resolveRegistrationDateLimit(RegistrationDateRange.ESTE_MES);
+
+        assert date != null;
+
         Long clientsRegisteredTheLastMonth = clientRepository.getClientCountByRegistrationDateRange(
-                getStartOfCurrentMonth().minusMonths(1),
+                date.minusMonths(1),
                 getEndOfCurrentMonth().minusMonths(1)
         );
 
-        ClientAcquisitionStatsDTO clientAcquisitionStatsDTO = ClientAcquisitionStatsDTO.builder()
+        return ClientAcquisitionStatsDTO.builder()
                 .newClientsThisMonth(clientsRegisteredDuringThisMonth)
                 .newClientsLastMonth(clientsRegisteredTheLastMonth)
+                .percentageVsLastMonth(calculatePercentage(clientsRegisteredDuringThisMonth, clientsRegisteredTheLastMonth))
                 .build();
-
-        double trendPercentage;
-
-        if (clientAcquisitionStatsDTO.getNewClientsLastMonth() == 0L) {
-
-            trendPercentage = 0.0;
-
-        } else {
-
-            trendPercentage = (double) (clientsRegisteredDuringThisMonth - clientsRegisteredTheLastMonth) / clientsRegisteredTheLastMonth * 100;
-        }
-
-        clientAcquisitionStatsDTO.setPercentageVsLastMonth(trendPercentage);
-
-        return clientAcquisitionStatsDTO;
     }
 
     @Override
-    @SuppressWarnings("ALL")
     public List<ClientInfoDTO> liveSearch(
             String clientName,
             RegistrationDateRange registrationDateRange,
@@ -169,45 +141,9 @@ public class ClientServiceImpl implements ClientService {
             ClientNotesFilter notesFilter
     ) {
 
-        LocalDate limitRegistrationDate = null;
-        Boolean hasPhone = null;
-        Boolean hasNotes = null;
+        LocalDate registrationDateLimit = resolveRegistrationDateLimit(registrationDateRange);
 
-        if (registrationDateRange == null) registrationDateRange = RegistrationDateRange.TODOS;
-        if (phoneFilter == null) phoneFilter = RegisteredPhoneFilter.TODOS;
-        if (notesFilter == null) notesFilter = ClientNotesFilter.TODOS;
-
-        switch (registrationDateRange) {
-
-            case TODOS -> limitRegistrationDate = null;
-
-            case ULTIMOS_30_DIAS -> limitRegistrationDate = LocalDate.now().minusDays(30);
-
-            case ESTE_MES ->
-                    limitRegistrationDate = LocalDate.of(LocalDate.now().getYear(), LocalDate.now().getMonthValue(), 1);
-
-            case ESTE_AÑO -> limitRegistrationDate = LocalDate.of(LocalDate.now().getYear(), 1, 1);
-        }
-
-        switch (phoneFilter) {
-
-            case TODOS -> hasPhone = null;
-
-            case CON_TELEFONO_REGISTRADO -> hasPhone = true;
-
-            case SIN_TELEFONO_REGISTRADO -> hasPhone = false;
-        }
-
-        switch (notesFilter) {
-
-            case TODOS -> hasNotes = null;
-
-            case CON_OBSERVACIONES -> hasNotes = true;
-
-            case SIN_OBSERVACIONES -> hasNotes = false;
-        }
-
-        List<Client> clients = clientRepository.liveSearch(clientName, limitRegistrationDate, hasPhone, hasNotes);
+        List<Client> clients = clientRepository.liveSearch(clientName, registrationDateLimit, resolveHasPhoneFilter(phoneFilter), resolveHasNotesFilter(notesFilter));
 
         return mapper.mapClientToInfoDTO(clients);
     }
@@ -223,7 +159,9 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public TotalClientsStatsDTO getTotalClientsStats() {
 
-        TotalClientsStatsDTO totalClientsStatsDTO = clientRepository.getTotalClientsStats(getStartOfCurrentMonth(), getEndOfCurrentMonth());
+        TotalClientsStatsDTO totalClientsStatsDTO = clientRepository.getTotalClientsStats(
+                resolveRegistrationDateLimit(RegistrationDateRange.ESTE_MES),
+                getEndOfCurrentMonth());
 
         if (totalClientsStatsDTO.getTotalClientsCount() == null || totalClientsStatsDTO.getClientsRegisteredThisMonth() == null)
             return emptyTotalClientsStatsDTO();
@@ -245,10 +183,14 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public ClientRegistrationTrendStatDTO getClientRegistrationTrendStats() {
 
+        LocalDate date = resolveRegistrationDateLimit(RegistrationDateRange.ESTE_MES);
+
+        assert date != null;
+
         ClientRegistrationTrendStatDTO clientRegistrationTrendStatDTO = clientRepository.getClientRegistrationTrend(
-                getStartOfCurrentMonth(),
+                resolveRegistrationDateLimit(RegistrationDateRange.ESTE_MES),
                 getEndOfCurrentMonth(),
-                getStartOfCurrentMonth().minusMonths(1),
+                date.minusMonths(1),
                 getEndOfCurrentMonth().minusMonths(1)
         );
 
@@ -258,18 +200,7 @@ public class ClientServiceImpl implements ClientService {
         Long clientsThisMonth = clientRegistrationTrendStatDTO.getClientsRegisteredDuringThisMonth();
         Long clientsLastMonth = clientRegistrationTrendStatDTO.getClientsRegisteredDuringTheLastMonth();
 
-        double calculatedPercentage;
-
-        if (clientsLastMonth != 0L) {
-
-            calculatedPercentage = (((double) (clientsThisMonth - clientsLastMonth) / clientsLastMonth) * 100);
-
-        } else {
-
-            calculatedPercentage = 0.0;
-        }
-
-        clientRegistrationTrendStatDTO.setTrendPercentage(calculatedPercentage);
+        clientRegistrationTrendStatDTO.setTrendPercentage(calculatePercentage(clientsThisMonth, clientsLastMonth));
 
         return clientRegistrationTrendStatDTO;
     }
@@ -286,18 +217,8 @@ public class ClientServiceImpl implements ClientService {
         Long noNotesCount = clientNotesStatsDTO.getClientsWithoutNotes();
         long totalCount = notesCount + noNotesCount;
 
-        double notesPercentage;
-
-        if (totalCount != 0L) {
-
-            notesPercentage = ((double) notesCount / totalCount) * 100;
-
-        } else {
-
-            notesPercentage = 0.0;
-        }
-
-        clientNotesStatsDTO.setClientsWithNotesPercentage(notesPercentage);
+        clientNotesStatsDTO.setClientsWithNotesPercentage(
+                totalCount != 0L ? ((double) notesCount / totalCount) * 100 : 0.0);
 
         return clientNotesStatsDTO;
     }
@@ -305,6 +226,54 @@ public class ClientServiceImpl implements ClientService {
     private Client loadClient(String nationalIdentityCardNumber) {
 
         return clientRepository.findByNationalIdentityCardNumber(nationalIdentityCardNumber).orElseThrow(ClientNotFoundException::new);
+    }
+
+    private Client loadClient(Long clientID) {
+
+        return clientRepository.findById(clientID).orElseThrow(ClientNotFoundException::new);
+    }
+
+    private LocalDate resolveRegistrationDateLimit(RegistrationDateRange registrationDateRange) {
+
+        return switch (registrationDateRange == null ? RegistrationDateRange.TODOS : registrationDateRange) {
+            case TODOS -> null;
+            case ULTIMOS_30_DIAS -> getCurrentDate().minusDays(30);
+            case ESTE_MES -> getCurrentDate().withDayOfMonth(1);
+            case ESTE_AÑO -> getCurrentDate().withDayOfYear(1);
+        };
+    }
+
+    private Boolean resolveHasPhoneFilter(RegisteredPhoneFilter phoneFilter) {
+
+        return switch (phoneFilter == null ? RegisteredPhoneFilter.TODOS : phoneFilter) {
+            case TODOS -> null;
+            case CON_TELEFONO_REGISTRADO -> true;
+            case SIN_TELEFONO_REGISTRADO -> false;
+        };
+    }
+
+    private Boolean resolveHasNotesFilter(ClientNotesFilter notesFilter) {
+
+        return switch (notesFilter == null ? ClientNotesFilter.TODOS : notesFilter) {
+            case TODOS -> null;
+            case CON_OBSERVACIONES -> true;
+            case SIN_OBSERVACIONES -> false;
+        };
+    }
+
+    private void applyClientUpdate(Client client, ClientUpdateDTO dto) {
+
+        validator.validateDTO(dto);
+
+        checkNationalIDCardNumberAvailability(client.getClientID(), dto.getNationalIdentityCardNumber());
+
+        checkEmailAvailability(
+                () -> clientRepository.existsByEmailAndClientIDNot(dto.getEmail(), client.getClientID()));
+
+        checkPhoneNumberListAvailability(
+                () -> clientRepository.existsByAnyPhoneNumberInListAndClientIDNot(dto.getPhoneNumbersList(), client.getClientID()));
+
+        clientRepository.save(mapper.mapClientUpdateDTOtoEntity(client, dto));
     }
 
     private void checkNationalIDCardNumberAvailability(String nationalIdentityCardNumber) {
@@ -319,37 +288,20 @@ public class ClientServiceImpl implements ClientService {
             throw new DuplicatedNationalIDCardNumberException();
     }
 
-    private void checkEmailAvailabilityForCreation(String email) {
+    private void checkEmailAvailability(BooleanSupplier emailAlreadyRegistered) {
 
-        if (clientRepository.existsByEmail(email)) throw new DuplicatedEmailException();
+        if (emailAlreadyRegistered.getAsBoolean()) throw new DuplicatedEmailException();
     }
 
-    private void checkEmailAvailabilityForUpdate(String email, Long clientID) {
+    private void checkPhoneNumberListAvailability(BooleanSupplier anyPhoneNumberRegistered) {
 
-        if (clientRepository.existsByEmailAndClientIDNot(email, clientID)) throw new DuplicatedEmailException();
+        if (anyPhoneNumberRegistered.getAsBoolean()) throw new DuplicatedPhoneNumberException();
     }
 
-    private void checkPhoneNumberListForCreation(List<String> phoneNumbersList) {
+    private double calculatePercentage(long numerator, long denominator) {
 
-        checkIfPhoneListContainsValuesAlreadyRegistered(phoneNumbersList);
-    }
+        if (denominator == 0L) return 0.0;
 
-    private void checkPhoneNumberListForUpdate(List<String> phoneNumbersList, Long clientID) {
-
-        checkIfPhoneListContainsValuesAlreadyRegistered(phoneNumbersList, clientID);
-    }
-
-    private void checkIfPhoneListContainsValuesAlreadyRegistered(List<String> phoneNumbersList) {
-
-        if (clientRepository.existsByAnyPhoneNumberInList(phoneNumbersList)) {
-            throw new DuplicatedPhoneNumberException();
-        }
-    }
-
-    private void checkIfPhoneListContainsValuesAlreadyRegistered(List<String> phoneNumberList, Long clientID) {
-
-        if (clientRepository.existsByAnyPhoneNumberInListAndClientIDNot(phoneNumberList, clientID))
-
-            throw new DuplicatedPhoneNumberException();
+        return ((double) (numerator - denominator) / denominator) * 100;
     }
 }
