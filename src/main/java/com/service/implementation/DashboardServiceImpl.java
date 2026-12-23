@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import static com.presentation.constants.ControllerConstants.DashboardControllerConstants.*;
@@ -51,6 +52,7 @@ public class DashboardServiceImpl implements DashboardService {
                         latesFivetCompletedAppointments.stream().map(this::mapCompletedAppointmentToRecentActivityDTO),
                         latestFiveCanceledAppointments.stream().map(this::mapCanceledAppointmentToRecentActivityDTO)
                 ).flatMap(recentActivityDTOStream -> recentActivityDTOStream)
+                .filter(Objects::nonNull)
                 .sorted(Comparator.comparing(RecentActivityDTO::getTimestamp).reversed())
                 .limit(TOP_RESULTS_VALUE)
                 .toList();
@@ -62,7 +64,17 @@ public class DashboardServiceImpl implements DashboardService {
 
         String textToAttach = String.join(" ", NEW_CLIENT_REGISTERED_STRING, clientToMap.getFirstName(), clientToMap.getLastName());
         EventType eventType = EventType.NUEVO_CLIENTE;
-        LocalDateTime timestamp = clientToMap.getRegistrationDate().atStartOfDay();
+
+        LocalDateTime timestamp;
+
+        if (clientToMap.getRegistrationDate() != null) {
+
+            timestamp = clientToMap.getRegistrationDate().atStartOfDay();
+
+        } else {
+
+            throw new NullPointerException();
+        }
 
         return buildDTOFromParameters(textToAttach, eventType, timestamp);
     }
@@ -93,6 +105,10 @@ public class DashboardServiceImpl implements DashboardService {
 
         if (appointmentToMap == null) return null;
 
+        if (appointmentToMap.getEmployee() == null) {
+            throw new NullPointerException();
+        }
+
         String textToAttach = String.join(" ", NEW_APPOINTMENT_REGISTERED_STRING, resolveClientFirstName(appointmentToMap), appointmentToMap.getEmployee().getFirstName());
         EventType eventType = EventType.NUEVO_TURNO;
         LocalDateTime timestamp = appointmentToMap.getModifiedDate();
@@ -115,6 +131,10 @@ public class DashboardServiceImpl implements DashboardService {
 
         if (completedAppointment == null) return null;
 
+        if (completedAppointment.getEmployee() == null) {
+            throw new NullPointerException();
+        }
+
         String textToAttach = String.join(" ", COMPLETED_APPOINTMENT_STRING, resolveClientFirstName(completedAppointment), completedAppointment.getEmployee().getFirstName());
         EventType eventType = EventType.TURNO_FINALIZADO;
         LocalDateTime timestamp = completedAppointment.getModifiedDate();
@@ -125,6 +145,10 @@ public class DashboardServiceImpl implements DashboardService {
     private RecentActivityDTO mapCanceledAppointmentToRecentActivityDTO(Appointment canceledAppointment) {
 
         if (canceledAppointment == null) return null;
+
+        if (canceledAppointment.getEmployee() == null) {
+            throw new NullPointerException();
+        }
 
         String textToAttach = String.join(" ", CANCELED_APPOINTMENT_STRING, resolveClientFirstName(canceledAppointment), canceledAppointment.getEmployee().getFirstName());
         EventType eventType = EventType.TURNO_CANCELADO;
