@@ -6,6 +6,8 @@ import com.dto.sale.SaleInfoDTO;
 import com.model.Sale;
 import com.repository.SaleRepository;
 import com.service.interfaces.SaleService;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         SaleRepository,
@@ -34,5 +36,519 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     protected SaleInfoDTO getInfoDTO(Long id) {
 
         return null;
+    }
+
+    // ============================================================================
+    // REGISTRO DE VENTAS
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado un DTO de creación de venta válido, al registrar la venta, entonces se guarda correctamente")
+    void givenValidSaleCreationDTO_WhenRegisteringSale_ThenSavesSaleSuccessfully() {
+
+    }
+
+    @Test
+    @DisplayName("Dado una venta sin empleado y con servicio de barbero válido, al registrarla, entonces lanza excepción")
+    void givenSaleWithNullEmployeeAndBarberService_WhenRegisteringSale_ThenThrowsException() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta sin empleado, al registrarla, entonces permite registrar sin empleado")
+    void givenSaleWithNullEmployee_WhenRegisteringSale_ThenAllowsNullEmployee() {
+
+    }
+
+    @Test
+    @DisplayName("Dado un cliente con ID inexistente, al registrar venta, entonces lanza ClientNotFoundException")
+    void givenClientWithNonExistingID_WhenRegisteringSale_ThenThrowsClientNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado un empleado con ID inexistente, al registrar venta, entonces lanza EmployeeNotFoundException")
+    void givenEmployeeWithNonExistingID_WhenRegisteringSale_ThenThrowsEmployeeNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado un servicio de barbero con ID inexistente, al registrar venta, entonces lanza BarberServiceNotFoundException")
+    void givenBarberServiceWithNonExistingID_WhenRegisteringSale_ThenThrowsBarberServiceNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado un método de pago con ID inexistente, al registrar venta, entonces lanza PaymentMethodNotFoundException")
+    void givenPaymentMethodWithNonExistingID_WhenRegisteringSale_ThenThrowsPaymentMethodNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado un método de pago inactivo, al registrar venta, entonces lanza InactivePaymentMethodException")
+    void givenSaleWithInactivePaymentMethod_WhenRegisteringSale_ThenThrowsInactivePaymentMethodException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado un empleado inactivo, al registrar venta, entonces lanza excepción")
+    void givenEmployeeWithInactiveStatus_WhenRegisteringSale_ThenThrowsException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado stock insuficiente de producto, al registrar venta, entonces lanza InsufficientProductStockException")
+    void givenInsufficientProductStock_WhenRegisteringSale_ThenThrowsInsufficientProductStockException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado productos existentes con duplicados, al registrar venta, entonces lanza excepción")
+    void givenExistingProducts_WhenRegisteringSaleWithDuplicateProduct_ThenThrowsException() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta con conteo de productos no coincidente, al registrar, entonces lanza ProductNotFoundException")
+    void givenSaleWithNonMatchingProductCount_WhenRegisteringSale_ThenThrowsProductNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta, al registrarla, entonces reduce correctamente el stock de productos")
+    void givenSale_WhenRegisteringSale_ThenReducesProductStockCorrectly() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una modificación concurrente durante registro de venta, al registrar, entonces lanza ConcurrentStockModificationException")
+    void givenConcurrentModificationDuringSale_WhenRegisteringSale_ThenThrowsConcurrentStockModificationException() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta sin empleado ni servicio de barbero, al registrar, entonces permite valores nulos")
+    void givenSaleWithNullEmployeeAndBarberService_WhenRegisteringSale_ThenAllowsNullValues() {
+
+    }
+
+    // ============================================================================
+    // ELIMINACIÓN DE VENTAS
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dada una venta existente, al borrarla, entonces restaura stock y la elimina")
+    void givenExistingSale_WhenDeletingSale_ThenRestoresStockAndDeletes() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta con items, al borrarla, entonces restaura stock de todos los items")
+    void givenSaleWithItems_WhenDeletingSale_ThenRestoresStockFromAllItems() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta sin items, al borrarla, entonces se completa sin error")
+    void givenSaleWithNullItems_WhenDeletingSale_ThenSucceedsWithoutError() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta con ID inexistente, al borrarla, entonces lanza SaleNotFoundException")
+    void givenSaleWithNonExistingID_WhenDeletingSale_ThenThrowsSaleNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una modificación concurrente durante borrado, al borrar, entonces lanza ConcurrentStockModificationException")
+    void givenConcurrentModificationDuringDelete_WhenDeletingSale_ThenThrowsConcurrentStockModificationException() {
+
+    }
+
+    // ============================================================================
+    // CONSULTAS DE VENTAS
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dada una venta existente, al obtenerla, entonces retorna SaleInfoDTO completo")
+    void givenExistingSale_WhenGettingSale_ThenReturnsSaleInfoDTO() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta sin empleado ni servicio, al obtenerla, entonces retorna SaleInfoDTO con valores nulos")
+    void givenSaleWithNullEmployeeAndBarberService_WhenGettingSale_ThenReturnsSaleInfoDTOWithNulls() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta con ID inexistente, al obtenerla, entonces lanza SaleNotFoundException")
+    void givenSaleWithNonExistingID_WhenGettingSale_ThenThrowsSaleNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener lista, entonces retorna lista vacía")
+    void givenNoSales_WhenGettingSaleList_ThenReturnsEmptyList() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes, al obtener lista, entonces retorna todos los SaleInfoDTO")
+    void givenExistingSales_WhenGettingSaleList_ThenReturnsAllSaleInfoDTOs() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - MÉTODO DE PAGO
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener método más usado, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingMostUsedPaymentMethodStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo método de pago, al obtener método más usado, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSinglePaymentMethod_WhenGettingMostUsedPaymentMethodStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples métodos de pago, al obtener método más usado, entonces retorna el principal")
+    void givenExistingSalesWithMultiplePaymentMethods_WhenGettingMostUsedPaymentMethodStats_ThenReturnsTopMethod() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener método de mayor facturación, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingHighestRevenuePaymentMethodStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo método de pago, al obtener mayor facturación, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSinglePaymentMethod_WhenGettingHighestRevenuePaymentMethodStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples métodos de pago, al obtener mayor facturación, entonces retorna el principal")
+    void givenExistingSalesWithMultiplePaymentMethods_WhenGettingHighestRevenuePaymentMethodStats_ThenReturnsTopMethod() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - MODIFICADORES
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener suma de modificadores, entonces retorna cero")
+    void givenNoSales_WhenGettingModifierValueSum_ThenReturnsZero() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con valores de modificadores, al obtener suma, entonces retorna suma correcta")
+    void givenExistingSalesWithModifierValues_WhenGettingModifierValueSum_ThenReturnsCorrectSum() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - EMPLEADOS
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener empleado con mayor facturación, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingEmployeeWithHighestRevenueStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo empleado, al obtener empleado con mayor facturación, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSingleEmployee_WhenGettingEmployeeWithHighestRevenueStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples empleados, al obtener empleado con mayor facturación, entonces retorna el principal")
+    void givenExistingSalesWithMultipleEmployees_WhenGettingEmployeeWithHighestRevenueStats_ThenReturnsTopEmployee() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener empleado con más servicios completados, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingEmployeeWithMostServicesCompletedStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo empleado, al obtener empleado con más servicios, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSingleEmployee_WhenGettingEmployeeWithMostServicesCompletedStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples empleados, al obtener empleado con más servicios, entonces retorna el principal")
+    void givenExistingSalesWithMultipleEmployees_WhenGettingEmployeeWithMostServicesCompletedStats_ThenReturnsTopEmployee() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin empleados activos, al obtener promedio de servicios, entonces retorna cero")
+    void givenNoActiveEmployees_WhenGettingActiveEmployeesAverageServices_ThenReturnsZero() {
+
+    }
+
+    @Test
+    @DisplayName("Dados empleados activos sin ventas, al obtener promedio, entonces retorna cero")
+    void givenActiveEmployeesButNoSales_WhenGettingActiveEmployeesAverageServices_ThenReturnsZero() {
+
+    }
+
+    @Test
+    @DisplayName("Dados empleados activos con ventas, al obtener promedio, entonces retorna promedio correcto")
+    void givenActiveEmployeesWithSales_WhenGettingActiveEmployeesAverageServices_ThenReturnsCorrectAverage() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - SERVICIO DE BARBERO
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener servicio de barbero más vendido, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingBarberServiceWithMostSalesStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo servicio de barbero, al obtener más vendido, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSingleBarberService_WhenGettingBarberServiceWithMostSalesStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples servicios de barbero, al obtener más vendido, entonces retorna el principal")
+    void givenExistingSalesWithMultipleBarberServices_WhenGettingBarberServiceWithMostSalesStats_ThenReturnsTopService() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener servicio con mayor facturación, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingBarberServiceWithHighestRevenueStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo servicio de barbero, al obtener mayor facturación, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSingleBarberService_WhenGettingBarberServiceWithHighestRevenueStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples servicios de barbero, al obtener mayor facturación, entonces retorna el principal")
+    void givenExistingSalesWithMultipleBarberServices_WhenGettingBarberServiceWithHighestRevenueStats_ThenReturnsTopService() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener servicio con menor uso, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingBarberServiceWithLowestUsageStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con un solo servicio de barbero, al obtener menor uso, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSingleBarberService_WhenGettingBarberServiceWithLowestUsageStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con múltiples servicios de barbero, al obtener menor uso, entonces retorna el de menor uso")
+    void givenExistingSalesWithMultipleBarberServices_WhenGettingBarberServiceWithLowestUsageStats_ThenReturnsLowestService() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - INGRESOS MENSUALES
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener estadísticas mensuales, entonces retorna estadísticas vacías con valores cero")
+    void givenNoSales_WhenGettingMonthlyIncomeStats_ThenReturnsEmptyStatsWithZeroValues() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas solo del mes actual, al obtener estadísticas mensuales, entonces retorna mes actual correcto")
+    void givenSalesInCurrentMonthOnly_WhenGettingMonthlyIncomeStats_ThenReturnsCorrectCurrentMonth() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas en el mes actual y anterior, al obtener estadísticas mensuales, entonces retorna tendencia correcta")
+    void givenSalesInCurrentAndLastMonth_WhenGettingMonthlyIncomeStats_ThenReturnsCorrectTrend() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas el mes anterior, al obtener estadísticas mensuales, entonces retorna tendencia cero")
+    void givenNoSalesLastMonth_WhenGettingMonthlyIncomeStats_ThenReturnsZeroTrend() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - TICKET PROMEDIO
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener promedio de ticket, entonces retorna estadísticas vacías")
+    void givenNoSales_WhenGettingAverageTicketStats_ThenReturnsEmptyStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes, al obtener promedio de ticket, entonces retorna promedio correcto")
+    void givenExistingSales_WhenGettingAverageTicketStats_ThenReturnsCorrectAverage() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - VENTAS DEL DÍA
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas hoy, al obtener estadísticas de hoy, entonces retorna estadísticas vacías con NO_DATA")
+    void givenNoSales_WhenGettingSalesTodayStats_ThenReturnsEmptyStatsWithNO_DATA() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes hoy, al obtener estadísticas de hoy, entonces retorna estadísticas correctas")
+    void givenExistingSalesToday_WhenGettingSalesTodayStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dado sin ventas hoy, al obtener estadísticas de hoy, entonces retorna cero ventas y NO_DATA")
+    void givenNoSalesToday_WhenGettingSalesTodayStats_ThenReturnsZeroSalesAndNO_DATA() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes hoy con un solo servicio, al obtener estadísticas de hoy, entonces retorna estadísticas correctas")
+    void givenSalesTodayWithSingleService_WhenGettingSalesTodayStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes hoy con múltiples servicios, al obtener estadísticas de hoy, entonces retorna el servicio más popular")
+    void givenSalesTodayWithMultipleServices_WhenGettingSalesTodayStats_ThenReturnsMostPopularService() {
+
+    }
+
+    // ============================================================================
+    // ESTADÍSTICAS - INGRESOS POR PRODUCTO
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dado sin ventas, al obtener estadísticas de productos, entonces retorna estadísticas vacías con NO_DATA")
+    void givenNoSales_WhenGettingProductIncomeStats_ThenReturnsEmptyStatsWithNO_DATA() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes con un solo producto, al obtener estadísticas de productos, entonces retorna estadísticas correctas")
+    void givenExistingSalesWithSingleProduct_WhenGettingProductIncomeStats_ThenReturnsCorrectStats() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas existentes con múltiples productos, al obtener estadísticas de productos, entonces retorna el más vendido")
+    void givenExistingSalesWithMultipleProducts_WhenGettingProductIncomeStats_ThenReturnsMostSoldProduct() {
+
+    }
+
+    // ============================================================================
+    // CANCELACIÓN DE VENTAS
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dada una venta existente, al cancelarla, entonces restaura stock y la marca como cancelada")
+    void givenExistingSale_WhenCancellingSale_ThenRestoresStockAndMarksAsCanceled() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta ya cancelada, al cancelarla, entonces no restaura stock nuevamente")
+    void givenAlreadyCanceledSale_WhenCancellingSale_ThenDoesNotRestoreStockAgain() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta con items, al cancelarla, entonces restaura stock de todos los items")
+    void givenSaleWithItems_WhenCancellingSale_ThenRestoresStockFromAllItems() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta sin items, al cancelarla, entonces se completa sin error")
+    void givenSaleWithNullItems_WhenCancellingSale_ThenSucceedsWithoutError() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una venta con ID inexistente, al cancelarla, entonces lanza SaleNotFoundException")
+    void givenSaleWithNonExistingID_WhenCancellingSale_ThenThrowsSaleNotFoundException() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una modificación concurrente durante cancelación, al cancelar, entonces lanza ConcurrentStockModificationException")
+    void givenConcurrentModificationDuringCancel_WhenCancellingSale_ThenThrowsConcurrentStockModificationException() {
+
+    }
+
+    // ============================================================================
+    // BÚSQUEDA EN VIVO
+    // ============================================================================
+
+    @Test
+    @DisplayName("Dadas ventas con diferentes precios, al buscar en vivo, entonces retorna resultados filtrados")
+    void givenSalesWithDifferentPrices_WhenGettingLiveSearch_ThenReturnsFilteredResults() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con diferentes métodos de pago, al buscar en vivo, entonces retorna resultados filtrados")
+    void givenSalesWithDifferentPaymentMethods_WhenGettingLiveSearch_ThenReturnsFilteredResults() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con diferentes empleados, al buscar en vivo, entonces retorna resultados filtrados")
+    void givenSalesWithDifferentEmployees_WhenGettingLiveSearch_ThenReturnsFilteredResults() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas con diferentes filtros de composición, al buscar en vivo, entonces retorna resultados filtrados")
+    void givenSalesWithDifferentCompositionFilters_WhenGettingLiveSearch_ThenReturnsFilteredResults() {
+
+    }
+
+    @Test
+    @DisplayName("Dada una lista vacía de ventas, al buscar en vivo, entonces retorna lista vacía")
+    void givenEmptySalesList_WhenGettingLiveSearch_ThenReturnsEmptyList() {
+
+    }
+
+    @Test
+    @DisplayName("Dadas ventas sin productos, al buscar en vivo con filtro de producto, entonces retorna resultados correctos")
+    void givenSalesWithoutProducts_WhenGettingLiveSearchWithProductFilter_ThenReturnsCorrectResults() {
+
     }
 }
