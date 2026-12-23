@@ -38,18 +38,18 @@ public class DashboardServiceImpl implements DashboardService {
         List<Client> latestFiveRegisteredClients = clientRepository.findTop5ByOrderByRegistrationDateDesc();
         List<Employee> latestFiveHiredEmployees = employeeRepository.findTop5ByOrderByHireDateDesc();
         List<Product> latestFiveRegisteredProducts = productRepository.findTop5ByOrderByCreationDateDesc();
-        List<Appointment> latestFiveRegistratedAppointments = appointmentRepository.findTop5ByOrderByRegistrationTimestampDesc();
+        List<Appointment> latestFiveRegisteredAppointments = appointmentRepository.findTop5ByOrderByRegistrationTimestampDesc();
         List<Employee> latestFiveTerminatedEmployees = employeeRepository.findTop5ByTerminationDateIsNotNullOrderByTerminationDateDesc();
-        List<Appointment> latesFivetCompletedAppointments = appointmentRepository.findTop5ByCurrentStatusOrderByRegistrationTimestampDesc(AppointmentStatus.FINALIZADO);
+        List<Appointment> latestFiveCompletedAppointments = appointmentRepository.findTop5ByCurrentStatusOrderByRegistrationTimestampDesc(AppointmentStatus.FINALIZADO);
         List<Appointment> latestFiveCanceledAppointments = appointmentRepository.findTop5ByCurrentStatusOrderByRegistrationTimestampDesc(AppointmentStatus.CANCELADO);
 
         return Stream.of(
                         latestFiveRegisteredClients.stream().map(this::mapNewClientToRecentActivityDTO),
                         latestFiveHiredEmployees.stream().map(this::mapNewEmployeeToRecentActivityDTO),
                         latestFiveRegisteredProducts.stream().map(this::mapNewProductToRecentActivityDTO),
-                        latestFiveRegistratedAppointments.stream().map(this::mapNewAppointmentToRecentActivityDTO),
+                        latestFiveRegisteredAppointments.stream().map(this::mapNewAppointmentToRecentActivityDTO),
                         latestFiveTerminatedEmployees.stream().map(this::mapTerminatedEmployeeToRecentActivityDTO),
-                        latesFivetCompletedAppointments.stream().map(this::mapCompletedAppointmentToRecentActivityDTO),
+                        latestFiveCompletedAppointments.stream().map(this::mapCompletedAppointmentToRecentActivityDTO),
                         latestFiveCanceledAppointments.stream().map(this::mapCanceledAppointmentToRecentActivityDTO)
                 ).flatMap(recentActivityDTOStream -> recentActivityDTOStream)
                 .filter(Objects::nonNull)
