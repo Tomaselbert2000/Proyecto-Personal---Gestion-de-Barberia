@@ -59,112 +59,87 @@ public class DashboardServiceImpl implements DashboardService {
                 .toList();
     }
 
-    private RecentActivityDTO mapNewClientToRecentActivityDTO(Client clientToMap) {
+    private RecentActivityDTO mapNewClientToRecentActivityDTO(Client client) {
 
-        if (clientToMap == null) return null;
+        if (client == null) return null;
 
-        String textToAttach = String.join(" ", NEW_CLIENT_REGISTERED_STRING, clientToMap.getFirstName(), clientToMap.getLastName());
-        EventType eventType = EventType.NUEVO_CLIENTE;
+        if (client.getRegistrationDate() == null) throw new NullPointerException();
 
-        LocalDateTime timestamp;
-
-        if (clientToMap.getRegistrationDate() != null) {
-
-            timestamp = clientToMap.getRegistrationDate().atStartOfDay();
-
-        } else {
-
-            throw new NullPointerException();
-        }
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return buildRecentActivity(NEW_CLIENT_REGISTERED_STRING, EventType.NUEVO_CLIENTE,
+                client.getRegistrationDate().atStartOfDay(), resolveFullName(client.getFirstName(), client.getLastName()));
     }
 
-    private RecentActivityDTO mapNewEmployeeToRecentActivityDTO(Employee employeeToMap) {
+    private RecentActivityDTO mapNewEmployeeToRecentActivityDTO(Employee employee) {
 
-        if (employeeToMap == null) return null;
+        if (employee == null) return null;
 
-        String textToAttach = String.join(" ", NEW_EMPLOYEE_REGISTERED_STRING, employeeToMap.getFirstName(), employeeToMap.getLastName());
-        EventType eventType = EventType.NUEVO_EMPLEADO;
-        LocalDateTime timestamp = employeeToMap.getHireDate().atStartOfDay();
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return buildRecentActivity(NEW_EMPLOYEE_REGISTERED_STRING, EventType.NUEVO_EMPLEADO,
+                employee.getHireDate().atStartOfDay(), resolveFullName(employee.getFirstName(), employee.getLastName()));
     }
 
-    private RecentActivityDTO mapNewProductToRecentActivityDTO(Product productToMap) {
+    private RecentActivityDTO mapNewProductToRecentActivityDTO(Product product) {
 
-        if (productToMap == null) return null;
+        if (product == null) return null;
 
-        String textToAttach = String.join(" ", NEW_PRODUCT_ON_STOCK, productToMap.getName());
-        EventType eventType = EventType.NUEVO_PRODUCTO;
-        LocalDateTime timestamp = productToMap.getCreationDate();
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return buildRecentActivity(NEW_PRODUCT_ON_STOCK, EventType.NUEVO_PRODUCTO,
+                product.getCreationDate(), product.getName());
     }
 
-    private RecentActivityDTO mapNewAppointmentToRecentActivityDTO(Appointment appointmentToMap) {
+    private RecentActivityDTO mapNewAppointmentToRecentActivityDTO(Appointment appointment) {
 
-        if (appointmentToMap == null) return null;
+        if (appointment == null) return null;
 
-        if (appointmentToMap.getEmployee() == null) {
-            throw new NullPointerException();
-        }
+        if (appointment.getEmployee() == null) throw new NullPointerException();
 
-        String textToAttach = String.join(" ", NEW_APPOINTMENT_REGISTERED_STRING, resolveClientFirstName(appointmentToMap), appointmentToMap.getEmployee().getFirstName());
-        EventType eventType = EventType.NUEVO_TURNO;
-        LocalDateTime timestamp = appointmentToMap.getModifiedDate();
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return mapAppointmentToRecentActivity(appointment, NEW_APPOINTMENT_REGISTERED_STRING, EventType.NUEVO_TURNO);
     }
 
-    private RecentActivityDTO mapTerminatedEmployeeToRecentActivityDTO(Employee terminatedEmployee) {
+    private RecentActivityDTO mapTerminatedEmployeeToRecentActivityDTO(Employee employee) {
 
-        if (terminatedEmployee == null) return null;
+        if (employee == null) return null;
 
-        String textToAttach = String.join(" ", TERMINATED_EMPLOYEE_STRING, terminatedEmployee.getFirstName(), terminatedEmployee.getLastName());
-        EventType eventType = EventType.EMPLEADO_DESVINCULADO;
-        LocalDateTime timestamp = terminatedEmployee.getTerminationDate().atStartOfDay();
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return buildRecentActivity(TERMINATED_EMPLOYEE_STRING, EventType.EMPLEADO_DESVINCULADO,
+                employee.getTerminationDate().atStartOfDay(), resolveFullName(employee.getFirstName(), employee.getLastName()));
     }
 
-    private RecentActivityDTO mapCompletedAppointmentToRecentActivityDTO(Appointment completedAppointment) {
+    private RecentActivityDTO mapCompletedAppointmentToRecentActivityDTO(Appointment appointment) {
 
-        if (completedAppointment == null) return null;
+        if (appointment == null) return null;
 
-        if (completedAppointment.getEmployee() == null) {
-            throw new NullPointerException();
-        }
+        if (appointment.getEmployee() == null) throw new NullPointerException();
 
-        String textToAttach = String.join(" ", COMPLETED_APPOINTMENT_STRING, resolveClientFirstName(completedAppointment), completedAppointment.getEmployee().getFirstName());
-        EventType eventType = EventType.TURNO_FINALIZADO;
-        LocalDateTime timestamp = completedAppointment.getModifiedDate();
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return mapAppointmentToRecentActivity(appointment, COMPLETED_APPOINTMENT_STRING, EventType.TURNO_FINALIZADO);
     }
 
-    private RecentActivityDTO mapCanceledAppointmentToRecentActivityDTO(Appointment canceledAppointment) {
+    private RecentActivityDTO mapCanceledAppointmentToRecentActivityDTO(Appointment appointment) {
 
-        if (canceledAppointment == null) return null;
+        if (appointment == null) return null;
 
-        if (canceledAppointment.getEmployee() == null) {
-            throw new NullPointerException();
-        }
+        if (appointment.getEmployee() == null) throw new NullPointerException();
 
-        String textToAttach = String.join(" ", CANCELED_APPOINTMENT_STRING, resolveClientFirstName(canceledAppointment), canceledAppointment.getEmployee().getFirstName());
-        EventType eventType = EventType.TURNO_CANCELADO;
-        LocalDateTime timestamp = canceledAppointment.getModifiedDate();
-
-        return buildDTOFromParameters(textToAttach, eventType, timestamp);
+        return mapAppointmentToRecentActivity(appointment, CANCELED_APPOINTMENT_STRING, EventType.TURNO_CANCELADO);
     }
 
-    private RecentActivityDTO buildDTOFromParameters(String textToAttach, EventType eventType, LocalDateTime timestamp) {
+    private RecentActivityDTO mapAppointmentToRecentActivity(Appointment appointment, String textTemplate, EventType eventType) {
+
+        return buildRecentActivity(textTemplate, eventType, appointment.getModifiedDate(),
+                resolveClientFirstName(appointment), appointment.getEmployee().getFirstName());
+    }
+
+    private RecentActivityDTO buildRecentActivity(String textTemplate, EventType eventType, LocalDateTime timestamp, String... textArgs) {
+
+        String textToAttach = String.join(" ", textTemplate, String.join(" ", textArgs));
 
         return RecentActivityDTO.builder()
                 .eventType(eventType)
                 .text(textToAttach)
                 .timestamp(timestamp)
                 .build();
+    }
+
+    private String resolveFullName(String firstName, String lastName) {
+
+        return firstName + " " + lastName;
     }
 
     private String resolveClientFirstName(Appointment appointment) {
