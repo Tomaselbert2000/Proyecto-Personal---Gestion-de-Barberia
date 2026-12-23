@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static com.presentation.constants.ControllerConstants.DashboardControllerConstants.*;
@@ -51,7 +52,7 @@ public class DashboardServiceImpl implements DashboardService {
                         latestFiveTerminatedEmployees.stream().map(this::mapTerminatedEmployeeToRecentActivityDTO),
                         latestFiveCompletedAppointments.stream().map(this::mapCompletedAppointmentToRecentActivityDTO),
                         latestFiveCanceledAppointments.stream().map(this::mapCanceledAppointmentToRecentActivityDTO)
-                ).flatMap(recentActivityDTOStream -> recentActivityDTOStream)
+                ).flatMap(Function.identity())
                 .filter(Objects::nonNull)
                 .sorted(Comparator.comparing(RecentActivityDTO::getTimestamp).reversed())
                 .limit(TOP_RESULTS_VALUE)
