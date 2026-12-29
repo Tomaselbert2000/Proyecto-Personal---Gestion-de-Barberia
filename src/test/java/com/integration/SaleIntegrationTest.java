@@ -1,13 +1,32 @@
 package com.integration;
 
 import com.abstract_test_class.BaseIntegrationTestNoUpdate;
+import com.dto.product.ProductItemDTO;
 import com.dto.sale.SaleCreationDTO;
 import com.dto.sale.SaleInfoDTO;
-import com.model.Sale;
-import com.repository.SaleRepository;
+import com.exceptions.barberservice.BarberServiceNotFoundException;
+import com.exceptions.client.ClientNotFoundException;
+import com.exceptions.employee.EmployeeNotFoundException;
+import com.exceptions.paymentmethod.PaymentMethodNotFoundException;
+import com.exceptions.sale.InactivePaymentMethodException;
+import com.model.*;
+import com.repository.*;
 import com.service.interfaces.SaleService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static com.factory.BarberServiceTestDataFactory.buildValidBarberService;
+import static com.factory.ClientTestDataFactory.buildValidClient;
+import static com.factory.EmployeeTestDataFactory.buildValidEmployee;
+import static com.factory.PaymentMethodTestDataFactory.buildValidPaymentMethod;
+import static com.factory.ProductTestDataFactory.buildValidProduct;
+import static com.factory.SaleTestDataFactory.buildValidSaleCreationDTO;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         SaleRepository,
@@ -17,19 +36,52 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         Sale
         > {
 
+    @Autowired
+    private ClientRepository clientRepository;
+
+    @Autowired
+    private BarberServiceRepository barberServiceRepository;
+
+    @Autowired
+    private EmployeeRepository employeeRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private PaymentMethodRepository paymentMethodRepository;
+
+    private final Client client = buildValidClient();
+    private final Employee employee = buildValidEmployee();
+    private final Product product = buildValidProduct();
+    private final BarberService barberService = buildValidBarberService();
+    private final PaymentMethod paymentMethod = buildValidPaymentMethod();
+
     @Override
+    @BeforeEach
     protected void init() {
 
+        seedEntitiesOnRepos();
+
+        creationDTO = buildValidSaleCreationDTO(
+                client.getClientID(),
+                employee.getEmployeeID(),
+                barberService.getBarbershopServiceID(),
+                paymentMethod.getPaymentMethodID(),
+                List.of(new ProductItemDTO(product.getProductID(), 1))
+        );
     }
 
     @Override
     protected void createDefaultEntity() {
 
+        service.registerNewSale(creationDTO);
     }
 
     @Override
     protected void deleteDefaultEntity(Long id) {
 
+        service.deleteSale(id);
     }
 
     @Override
@@ -38,56 +90,110 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         return null;
     }
 
-    // ============================================================================
-    // REGISTRO DE VENTAS
-    // ============================================================================
-
     @Test
     @DisplayName("Dado un DTO de creación de venta válido, al registrar la venta, entonces se guarda correctamente")
     void givenValidSaleCreationDTO_WhenRegisteringSale_ThenSavesSaleSuccessfully() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        assertDoesNotThrow(() -> service.registerNewSale(creationDTO));
+
+        assertEquals(1, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado una venta sin empleado y con servicio de barbero válido, al registrarla, entonces lanza excepción")
     void givenSaleWithNullEmployeeAndBarberService_WhenRegisteringSale_ThenThrowsException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        employeeRepository.delete(employee);
+
+        assertThrows(EmployeeNotFoundException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dada una venta sin empleado, al registrarla, entonces permite registrar sin empleado")
     void givenSaleWithNullEmployee_WhenRegisteringSale_ThenAllowsNullEmployee() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setEmployeeID(null);
+
+        creationDTO.setBarberServiceID(null);
+
+        assertDoesNotThrow(() -> service.registerNewSale(creationDTO));
+
+        assertEquals(1, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado un cliente con ID inexistente, al registrar venta, entonces lanza ClientNotFoundException")
     void givenClientWithNonExistingID_WhenRegisteringSale_ThenThrowsClientNotFoundException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setClientID(999L);
+
+        assertThrows(ClientNotFoundException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado un empleado con ID inexistente, al registrar venta, entonces lanza EmployeeNotFoundException")
     void givenEmployeeWithNonExistingID_WhenRegisteringSale_ThenThrowsEmployeeNotFoundException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setEmployeeID(999L);
+
+        assertThrows(EmployeeNotFoundException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado un servicio de barbero con ID inexistente, al registrar venta, entonces lanza BarberServiceNotFoundException")
     void givenBarberServiceWithNonExistingID_WhenRegisteringSale_ThenThrowsBarberServiceNotFoundException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setBarberServiceID(999L);
+
+        assertThrows(BarberServiceNotFoundException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado un método de pago con ID inexistente, al registrar venta, entonces lanza PaymentMethodNotFoundException")
     void givenPaymentMethodWithNonExistingID_WhenRegisteringSale_ThenThrowsPaymentMethodNotFoundException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setPaymentMethodID(999L);
+
+        assertThrows(PaymentMethodNotFoundException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado un método de pago inactivo, al registrar venta, entonces lanza InactivePaymentMethodException")
     void givenSaleWithInactivePaymentMethod_WhenRegisteringSale_ThenThrowsInactivePaymentMethodException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        paymentMethod.setIsActive(false);
+
+        paymentMethodRepository.save(paymentMethod);
+
+        assertThrows(InactivePaymentMethodException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
@@ -132,10 +238,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // ELIMINACIÓN DE VENTAS
-    // ============================================================================
-
     @Test
     @DisplayName("Dada una venta existente, al borrarla, entonces restaura stock y la elimina")
     void givenExistingSale_WhenDeletingSale_ThenRestoresStockAndDeletes() {
@@ -166,10 +268,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // CONSULTAS DE VENTAS
-    // ============================================================================
-
     @Test
     @DisplayName("Dada una venta existente, al obtenerla, entonces retorna SaleInfoDTO completo")
     void givenExistingSale_WhenGettingSale_ThenReturnsSaleInfoDTO() {
@@ -199,10 +297,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     void givenExistingSales_WhenGettingSaleList_ThenReturnsAllSaleInfoDTOs() {
 
     }
-
-    // ============================================================================
-    // ESTADÍSTICAS - MÉTODO DE PAGO
-    // ============================================================================
 
     @Test
     @DisplayName("Dado sin ventas, al obtener método más usado, entonces retorna estadísticas vacías")
@@ -240,10 +334,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // ESTADÍSTICAS - MODIFICADORES
-    // ============================================================================
-
     @Test
     @DisplayName("Dado sin ventas, al obtener suma de modificadores, entonces retorna cero")
     void givenNoSales_WhenGettingModifierValueSum_ThenReturnsZero() {
@@ -255,10 +345,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     void givenExistingSalesWithModifierValues_WhenGettingModifierValueSum_ThenReturnsCorrectSum() {
 
     }
-
-    // ============================================================================
-    // ESTADÍSTICAS - EMPLEADOS
-    // ============================================================================
 
     @Test
     @DisplayName("Dado sin ventas, al obtener empleado con mayor facturación, entonces retorna estadísticas vacías")
@@ -314,10 +400,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // ESTADÍSTICAS - SERVICIO DE BARBERO
-    // ============================================================================
-
     @Test
     @DisplayName("Dado sin ventas, al obtener servicio de barbero más vendido, entonces retorna estadísticas vacías")
     void givenNoSales_WhenGettingBarberServiceWithMostSalesStats_ThenReturnsEmptyStats() {
@@ -372,10 +454,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // ESTADÍSTICAS - INGRESOS MENSUALES
-    // ============================================================================
-
     @Test
     @DisplayName("Dado sin ventas, al obtener estadísticas mensuales, entonces retorna estadísticas vacías con valores cero")
     void givenNoSales_WhenGettingMonthlyIncomeStats_ThenReturnsEmptyStatsWithZeroValues() {
@@ -400,10 +478,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // ESTADÍSTICAS - TICKET PROMEDIO
-    // ============================================================================
-
     @Test
     @DisplayName("Dado sin ventas, al obtener promedio de ticket, entonces retorna estadísticas vacías")
     void givenNoSales_WhenGettingAverageTicketStats_ThenReturnsEmptyStats() {
@@ -415,10 +489,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     void givenExistingSales_WhenGettingAverageTicketStats_ThenReturnsCorrectAverage() {
 
     }
-
-    // ============================================================================
-    // ESTADÍSTICAS - VENTAS DEL DÍA
-    // ============================================================================
 
     @Test
     @DisplayName("Dado sin ventas hoy, al obtener estadísticas de hoy, entonces retorna estadísticas vacías con NO_DATA")
@@ -450,10 +520,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // ESTADÍSTICAS - INGRESOS POR PRODUCTO
-    // ============================================================================
-
     @Test
     @DisplayName("Dado sin ventas, al obtener estadísticas de productos, entonces retorna estadísticas vacías con NO_DATA")
     void givenNoSales_WhenGettingProductIncomeStats_ThenReturnsEmptyStatsWithNO_DATA() {
@@ -471,10 +537,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     void givenExistingSalesWithMultipleProducts_WhenGettingProductIncomeStats_ThenReturnsMostSoldProduct() {
 
     }
-
-    // ============================================================================
-    // CANCELACIÓN DE VENTAS
-    // ============================================================================
 
     @Test
     @DisplayName("Dada una venta existente, al cancelarla, entonces restaura stock y la marca como cancelada")
@@ -512,10 +574,6 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
     }
 
-    // ============================================================================
-    // BÚSQUEDA EN VIVO
-    // ============================================================================
-
     @Test
     @DisplayName("Dadas ventas con diferentes precios, al buscar en vivo, entonces retorna resultados filtrados")
     void givenSalesWithDifferentPrices_WhenGettingLiveSearch_ThenReturnsFilteredResults() {
@@ -550,5 +608,20 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     @DisplayName("Dadas ventas sin productos, al buscar en vivo con filtro de producto, entonces retorna resultados correctos")
     void givenSalesWithoutProducts_WhenGettingLiveSearchWithProductFilter_ThenReturnsCorrectResults() {
 
+    }
+
+    private void seedEntitiesOnRepos() {
+
+        client.setClientID(null);
+        employee.setEmployeeID(null);
+        barberService.setBarbershopServiceID(null);
+        paymentMethod.setPaymentMethodID(null);
+        product.setProductID(null);
+
+        clientRepository.save(client);
+        employeeRepository.save(employee);
+        barberServiceRepository.save(barberService);
+        paymentMethodRepository.save(paymentMethod);
+        productRepository.save(product);
     }
 }
