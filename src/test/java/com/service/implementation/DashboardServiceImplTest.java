@@ -519,11 +519,11 @@ public class DashboardServiceImplTest {
         assertEquals(4, result.size());
 
         assertAll(
-                () -> assertEquals(LocalDateTime.of(2026, 7, 1, 10, 0), result.get(0).getTimestamp()),
+                () -> assertEquals(LocalDateTime.of(2026, 7, 1, 10, 0), result.getFirst().getTimestamp()),
                 () -> assertEquals(LocalDateTime.of(2026, 6, 1, 10, 0), result.get(1).getTimestamp()),
                 () -> assertEquals(LocalDateTime.of(2026, 6, 1, 10, 0), result.get(2).getTimestamp()),
                 () -> assertEquals(LocalDateTime.of(2026, 5, 1, 10, 0), result.get(3).getTimestamp()),
-                () -> assertEquals("Se ha agendado un nuevo turno Ana Beto", result.get(0).getText()),
+                () -> assertEquals("Se ha agendado un nuevo turno Ana Beto", result.getFirst().getText()),
                 () -> assertEquals("Se ha agendado un nuevo turno Luis Beto", result.get(1).getText()),
                 () -> assertEquals("Se ha agendado un nuevo turno Diego Beto", result.get(2).getText()),
                 () -> assertEquals("Se ha agendado un nuevo turno Carla Beto", result.get(3).getText())
