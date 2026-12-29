@@ -1,5 +1,6 @@
 package com.factory;
 
+import com.dto.product.ProductItemDTO;
 import com.dto.sale.SaleCreationDTO;
 import com.model.Sale;
 import com.model.SaleItem;
@@ -28,6 +29,23 @@ public class SaleTestDataFactory {
                 .barberServiceID(BARBER_SERVICE_ID)
                 .productsDetail(NON_EMPTY_LIST).
                 build();
+    }
+
+    public static SaleCreationDTO buildValidSaleCreationDTO(
+            Long clientID,
+            Long employeeID,
+            Long barberServiceID,
+            Long paymentMethodID,
+            List<ProductItemDTO> productsDetail) {
+
+        return SaleCreationDTO.builder()
+                .dateAndTime(REGISTRATION_TIMESTAMP)
+                .clientID(clientID)
+                .employeeID(employeeID)
+                .paymentMethodID(paymentMethodID)
+                .barberServiceID(barberServiceID)
+                .productsDetail(productsDetail)
+                .build();
     }
 
     public static SaleItem buildValidSaleItem() {
