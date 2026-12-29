@@ -21,6 +21,7 @@ import static com.mapper.helper.SaleCalculator.computeTotal;
 public class SaleMapperImpl implements SaleMapper {
 
     private static final String EMPTY_SERVICE_DEFAULT_STRING = "Sin servicio / Venta de productos";
+    private static final String NO_EMPLOYEE_DEFAULT_STRING = "Sin empleado";
 
     @Override
     public Sale mapSaleCreationDtoToEntity(
@@ -73,14 +74,22 @@ public class SaleMapperImpl implements SaleMapper {
 
         List<ReceiptItemDTO> receiptItems = createReceiptList(entity);
 
+        String employeeFirstName = Optional.ofNullable(entity.getEmployee())
+                .map(Employee::getFirstName)
+                .orElse(NO_EMPLOYEE_DEFAULT_STRING);
+
+        String employeeLastName = Optional.ofNullable(entity.getEmployee())
+                .map(Employee::getLastName)
+                .orElse(NO_EMPLOYEE_DEFAULT_STRING);
+
         return SaleInfoDTO.builder()
                 .saleID(entity.getSaleID())
                 .dateAndTime(entity.getDateAndTime())
                 .clientFirstName(entity.getClient().getFirstName())
                 .clientLastName(entity.getClient().getLastName())
                 .barberServiceName(barberServiceName)
-                .employeeFirstName(entity.getEmployee().getFirstName())
-                .employeeLastName(entity.getEmployee().getLastName())
+                .employeeFirstName(employeeFirstName)
+                .employeeLastName(employeeLastName)
                 .receiptItems(receiptItems)
                 .total(entity.getTotal())
                 .paymentMethodName(entity.getPaymentMethodUsed().getName())
