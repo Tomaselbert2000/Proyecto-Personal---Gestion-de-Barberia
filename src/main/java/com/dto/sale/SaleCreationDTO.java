@@ -24,7 +24,6 @@ public final class SaleCreationDTO {
     @NotNull(message = SALE_CLIENT_ID + NOT_NULL)
     private Long clientID;
 
-    @NotNull(message = SALE_EMPLOYEE_ID + NOT_NULL)
     private Long employeeID;
 
     @NotNull(message = SALE_PAYMENT_METHOD + NOT_NULL)
