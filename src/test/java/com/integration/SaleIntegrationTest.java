@@ -8,6 +8,7 @@ import com.exceptions.barberservice.BarberServiceNotFoundException;
 import com.exceptions.client.ClientNotFoundException;
 import com.exceptions.employee.EmployeeNotFoundException;
 import com.exceptions.paymentmethod.PaymentMethodNotFoundException;
+import com.exceptions.product.ConcurrentStockModificationException;
 import com.exceptions.product.ProductNotFoundException;
 import com.exceptions.sale.DuplicatedProductInSaleException;
 import com.exceptions.sale.InactiveEmployeeException;
@@ -22,7 +23,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 
 import static com.factory.BarberServiceTestDataFactory.buildValidBarberService;
 import static com.factory.ClientTestDataFactory.buildValidClient;
@@ -30,6 +33,8 @@ import static com.factory.EmployeeTestDataFactory.buildValidEmployee;
 import static com.factory.PaymentMethodTestDataFactory.buildValidPaymentMethod;
 import static com.factory.ProductTestDataFactory.buildValidProduct;
 import static com.factory.SaleTestDataFactory.buildValidSaleCreationDTO;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -278,6 +283,77 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         assertEquals(1, service.getSaleList().size());
 
         assertEquals(stockBeforeSale - 5, product.getCurrentStockLevel());
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    @DisplayName("Dada una modificación concurrente durante registro de venta, al registrar, entonces lanza ConcurrentStockModificationException")
+    void givenConcurrentModificationDuringSale_WhenRegisteringSale_ThenThrowsConcurrentStockModificationException() {
+
+        Integer stockBeforeSale = product.getCurrentStockLevel();
+
+        CountDownLatch startLatch = new CountDownLatch(1);
+
+        CountDownLatch finishLatch = new CountDownLatch(2);
+
+        List<Throwable> thrownExceptions = new ArrayList<>();
+
+        Runnable saleTask = () -> {
+
+            try {
+
+                startLatch.await();
+
+                SaleCreationDTO threadDTO = buildValidSaleCreationDTO(
+                        client.getClientID(),
+                        employee.getEmployeeID(),
+                        barberService.getBarbershopServiceID(),
+                        paymentMethod.getPaymentMethodID(),
+                        List.of(new ProductItemDTO(product.getProductID(), 10))
+                );
+
+                threadDTO.setDateAndTime(LocalDateTime.now());
+
+                service.registerNewSale(threadDTO);
+
+            } catch (Throwable exception) {
+
+                thrownExceptions.add(exception);
+
+            } finally {
+
+                finishLatch.countDown();
+            }
+        };
+
+        Thread firstSaleThread = new Thread(saleTask);
+        Thread secondSaleThread = new Thread(saleTask);
+
+        firstSaleThread.start();
+        secondSaleThread.start();
+
+        startLatch.countDown();
+
+        try {
+
+            finishLatch.await();
+
+        } catch (InterruptedException exception) {
+
+            throw new RuntimeException(exception);
+        }
+
+        assertEquals(1, thrownExceptions.size(), "Excepciones lanzadas por las dos ventas concurrentes: " + thrownExceptions);
+
+        assertInstanceOf(ConcurrentStockModificationException.class, thrownExceptions.getFirst());
+
+        assertEquals(1, service.getSaleList().size());
+
+        Product persistedProduct = productRepository.findById(product.getProductID()).orElseThrow();
+
+        assertEquals(stockBeforeSale - 10, persistedProduct.getCurrentStockLevel());
+
+        cleanupCommittedSeedData();
     }
 
 
@@ -674,4 +750,18 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         productRepository.save(product);
     }
 
+    private void cleanupCommittedSeedData() {
+
+        repository.deleteAll();
+
+        productRepository.deleteAll();
+
+        clientRepository.deleteAll();
+
+        employeeRepository.deleteAll();
+
+        barberServiceRepository.deleteAll();
+
+        paymentMethodRepository.deleteAll();
+    }
 }
