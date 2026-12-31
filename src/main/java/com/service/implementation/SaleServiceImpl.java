@@ -11,6 +11,7 @@ import com.exceptions.employee.EmployeeNotFoundException;
 import com.exceptions.paymentmethod.PaymentMethodNotFoundException;
 import com.exceptions.product.ConcurrentStockModificationException;
 import com.exceptions.product.ProductNotFoundException;
+import com.exceptions.sale.DuplicatedProductInSaleException;
 import com.exceptions.sale.InactivePaymentMethodException;
 import com.exceptions.sale.InsufficientProductStockException;
 import com.exceptions.sale.SaleNotFoundException;
@@ -73,6 +74,8 @@ public class SaleServiceImpl implements SaleService {
         validateEmployeeIsActive(employee);
 
         validateIsActive(paymentMethod, InactivePaymentMethodException::new, PaymentMethod::getIsActive);
+
+        validateNoDuplicatedProductsInSale(saleDto);
 
         List<Long> productIDs = generateProductIDsList(saleDto);
 
@@ -324,6 +327,13 @@ public class SaleServiceImpl implements SaleService {
     private void checkIfEmployeeIsNullAndBarberServiceNot(Employee employee, BarberService barberService) {
 
         if (employee == null && barberService != null) throw new EmployeeNotFoundException();
+    }
+
+    private void validateNoDuplicatedProductsInSale(SaleCreationDTO saleDto) {
+
+        List<Long> productIDs = saleDto.getProductsDetail().stream().map(ProductItemDTO::getProductID).toList();
+
+        if (productIDs.size() != productIDs.stream().distinct().count()) throw new DuplicatedProductInSaleException();
     }
 
     private List<Long> generateProductIDsList(SaleCreationDTO saleDto) {
