@@ -8,7 +8,10 @@ import com.exceptions.barberservice.BarberServiceNotFoundException;
 import com.exceptions.client.ClientNotFoundException;
 import com.exceptions.employee.EmployeeNotFoundException;
 import com.exceptions.paymentmethod.PaymentMethodNotFoundException;
+import com.exceptions.sale.InactiveEmployeeException;
 import com.exceptions.sale.InactivePaymentMethodException;
+import com.exceptions.sale.DuplicatedProductInSaleException;
+import com.exceptions.sale.InsufficientProductStockException;
 import com.model.*;
 import com.repository.*;
 import com.service.interfaces.SaleService;
@@ -200,18 +203,48 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     @DisplayName("Dado un empleado inactivo, al registrar venta, entonces lanza excepción")
     void givenEmployeeWithInactiveStatus_WhenRegisteringSale_ThenThrowsException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        employee.setActive(false);
+
+        employeeRepository.save(employee);
+
+        assertThrows(InactiveEmployeeException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dado stock insuficiente de producto, al registrar venta, entonces lanza InsufficientProductStockException")
     void givenInsufficientProductStock_WhenRegisteringSale_ThenThrowsInsufficientProductStockException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        Integer stockBeforeSale = product.getCurrentStockLevel();
+
+        creationDTO.getProductsDetail().getFirst().setQuantity(5000);
+
+        assertThrows(InsufficientProductStockException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
+
+        assertEquals(stockBeforeSale, product.getCurrentStockLevel());
     }
 
     @Test
     @DisplayName("Dado productos existentes con duplicados, al registrar venta, entonces lanza excepción")
     void givenExistingProducts_WhenRegisteringSaleWithDuplicateProduct_ThenThrowsException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setProductsDetail(List.of(
+                new ProductItemDTO(product.getProductID(), 1),
+                new ProductItemDTO(product.getProductID(), 1)
+        ));
+
+        assertThrows(DuplicatedProductInSaleException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
