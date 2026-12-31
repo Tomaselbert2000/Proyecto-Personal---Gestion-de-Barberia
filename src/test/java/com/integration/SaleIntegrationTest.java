@@ -8,9 +8,10 @@ import com.exceptions.barberservice.BarberServiceNotFoundException;
 import com.exceptions.client.ClientNotFoundException;
 import com.exceptions.employee.EmployeeNotFoundException;
 import com.exceptions.paymentmethod.PaymentMethodNotFoundException;
+import com.exceptions.product.ProductNotFoundException;
+import com.exceptions.sale.DuplicatedProductInSaleException;
 import com.exceptions.sale.InactiveEmployeeException;
 import com.exceptions.sale.InactivePaymentMethodException;
-import com.exceptions.sale.DuplicatedProductInSaleException;
 import com.exceptions.sale.InsufficientProductStockException;
 import com.model.*;
 import com.repository.*;
@@ -29,6 +30,7 @@ import static com.factory.EmployeeTestDataFactory.buildValidEmployee;
 import static com.factory.PaymentMethodTestDataFactory.buildValidPaymentMethod;
 import static com.factory.ProductTestDataFactory.buildValidProduct;
 import static com.factory.SaleTestDataFactory.buildValidSaleCreationDTO;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
@@ -238,9 +240,10 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         creationDTO.setDateAndTime(LocalDateTime.now());
 
         creationDTO.setProductsDetail(List.of(
-                new ProductItemDTO(product.getProductID(), 1),
-                new ProductItemDTO(product.getProductID(), 1)
-        ));
+                        new ProductItemDTO(product.getProductID(), 1),
+                        new ProductItemDTO(product.getProductID(), 1)
+                )
+        );
 
         assertThrows(DuplicatedProductInSaleException.class, () -> service.registerNewSale(creationDTO));
 
@@ -251,19 +254,32 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     @DisplayName("Dada una venta con conteo de productos no coincidente, al registrar, entonces lanza ProductNotFoundException")
     void givenSaleWithNonMatchingProductCount_WhenRegisteringSale_ThenThrowsProductNotFoundException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        creationDTO.setProductsDetail(List.of(new ProductItemDTO(999L, 1)));
+
+        assertThrows(ProductNotFoundException.class, () -> service.registerNewSale(creationDTO));
+
+        assertEquals(0, service.getSaleList().size());
     }
 
     @Test
     @DisplayName("Dada una venta, al registrarla, entonces reduce correctamente el stock de productos")
     void givenSale_WhenRegisteringSale_ThenReducesProductStockCorrectly() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        Integer stockBeforeSale = product.getCurrentStockLevel();
+
+        creationDTO.getProductsDetail().getFirst().setQuantity(5);
+
+        assertDoesNotThrow(() -> service.registerNewSale(creationDTO));
+
+        assertEquals(1, service.getSaleList().size());
+
+        assertEquals(stockBeforeSale - 5, product.getCurrentStockLevel());
     }
 
-    @Test
-    @DisplayName("Dada una modificación concurrente durante registro de venta, al registrar, entonces lanza ConcurrentStockModificationException")
-    void givenConcurrentModificationDuringSale_WhenRegisteringSale_ThenThrowsConcurrentStockModificationException() {
-
-    }
 
     @Test
     @DisplayName("Dada una venta sin empleado ni servicio de barbero, al registrar, entonces permite valores nulos")
@@ -657,4 +673,5 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
         paymentMethodRepository.save(paymentMethod);
         productRepository.save(product);
     }
+
 }
