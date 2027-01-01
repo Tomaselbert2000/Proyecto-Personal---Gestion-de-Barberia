@@ -15,6 +15,7 @@ import com.exceptions.sale.DuplicatedProductInSaleException;
 import com.exceptions.sale.InactiveEmployeeException;
 import com.exceptions.sale.InactivePaymentMethodException;
 import com.exceptions.sale.InsufficientProductStockException;
+import com.exceptions.sale.SaleNotFoundException;
 import com.model.*;
 import com.repository.*;
 import com.service.interfaces.SaleService;
@@ -474,6 +475,23 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     @DisplayName("Dada una venta con ID inexistente, al borrarla, entonces lanza SaleNotFoundException")
     void givenSaleWithNonExistingID_WhenDeletingSale_ThenThrowsSaleNotFoundException() {
 
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        service.registerNewSale(creationDTO);
+
+        Integer salesCountBeforeDelete = service.getSaleList().size();
+
+        assertThrows(SaleNotFoundException.class, () -> service.deleteSale(999L));
+
+        Sale untouchedSale = getFirstEntityOnRepoList();
+
+        assertAll(
+                () -> assertEquals(salesCountBeforeDelete, service.getSaleList().size()),
+                () -> assertEquals(1, countEntityOcurrencesOnRepo()),
+                () -> assertEquals(1, untouchedSale.getItems().size()),
+                () -> assertNotNull(untouchedSale.getServiceRecord()),
+                () -> assertEquals(149, productRepository.findById(product.getProductID()).orElseThrow().getCurrentStockLevel())
+        );
     }
 
     @Test
