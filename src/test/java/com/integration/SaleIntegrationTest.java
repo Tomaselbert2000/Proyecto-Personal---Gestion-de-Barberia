@@ -21,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -33,9 +35,6 @@ import static com.factory.EmployeeTestDataFactory.buildValidEmployee;
 import static com.factory.PaymentMethodTestDataFactory.buildValidPaymentMethod;
 import static com.factory.ProductTestDataFactory.buildValidProduct;
 import static com.factory.SaleTestDataFactory.buildValidSaleCreationDTO;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
@@ -231,11 +230,11 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
         creationDTO.getProductsDetail().getFirst().setQuantity(5000);
 
-        assertThrows(InsufficientProductStockException.class, () -> service.registerNewSale(creationDTO));
-
-        assertEquals(0, service.getSaleList().size());
-
-        assertEquals(stockBeforeSale, product.getCurrentStockLevel());
+        assertAll(
+                () -> assertThrows(InsufficientProductStockException.class, () -> service.registerNewSale(creationDTO)),
+                () -> assertEquals(0, service.getSaleList().size()),
+                () -> assertEquals(stockBeforeSale, product.getCurrentStockLevel())
+        );
     }
 
     @Test
@@ -278,11 +277,11 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
 
         creationDTO.getProductsDetail().getFirst().setQuantity(5);
 
-        assertDoesNotThrow(() -> service.registerNewSale(creationDTO));
-
-        assertEquals(1, service.getSaleList().size());
-
-        assertEquals(stockBeforeSale - 5, product.getCurrentStockLevel());
+        assertAll(
+                () -> assertDoesNotThrow(() -> service.registerNewSale(creationDTO)),
+                () -> assertEquals(1, service.getSaleList().size()),
+                () -> assertEquals(stockBeforeSale - 5, product.getCurrentStockLevel())
+        );
     }
 
     @Test
@@ -343,11 +342,11 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
             throw new RuntimeException(exception);
         }
 
-        assertEquals(1, thrownExceptions.size(), "Excepciones lanzadas por las dos ventas concurrentes: " + thrownExceptions);
-
-        assertInstanceOf(ConcurrentStockModificationException.class, thrownExceptions.getFirst());
-
-        assertEquals(1, service.getSaleList().size());
+        assertAll(
+                () -> assertEquals(1, thrownExceptions.size(), "Excepciones lanzadas por las dos ventas concurrentes: " + thrownExceptions),
+                () -> assertInstanceOf(ConcurrentStockModificationException.class, thrownExceptions.getFirst()),
+                () -> assertEquals(1, service.getSaleList().size())
+        );
 
         Product persistedProduct = productRepository.findById(product.getProductID()).orElseThrow();
 
