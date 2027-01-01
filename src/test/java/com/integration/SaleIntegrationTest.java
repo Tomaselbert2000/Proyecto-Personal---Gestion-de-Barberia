@@ -4,6 +4,7 @@ import com.abstract_test_class.BaseIntegrationTestNoUpdate;
 import com.dto.product.ProductItemDTO;
 import com.dto.sale.SaleCreationDTO;
 import com.dto.sale.SaleInfoDTO;
+import com.enums.SaleCompositionFilter;
 import com.exceptions.barberservice.BarberServiceNotFoundException;
 import com.exceptions.client.ClientNotFoundException;
 import com.exceptions.employee.EmployeeNotFoundException;
@@ -360,24 +361,113 @@ public class SaleIntegrationTest extends BaseIntegrationTestNoUpdate<
     @DisplayName("Dada una venta sin empleado ni servicio de barbero, al registrar, entonces permite valores nulos")
     void givenSaleWithNullEmployeeAndBarberService_WhenRegisteringSale_ThenAllowsNullValues() {
 
+        creationDTO = buildValidSaleCreationDTO(
+                client.getClientID(),
+                null,
+                null,
+                paymentMethod.getPaymentMethodID(),
+                List.of(new ProductItemDTO(product.getProductID(), 1))
+        );
+
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        assertDoesNotThrow(() -> service.registerNewSale(creationDTO));
+
+        Sale persistedSale = getFirstEntityOnRepoList();
+
+        assertAll(
+                () -> assertNull(persistedSale.getEmployee()),
+                () -> assertNull(persistedSale.getBarberService()),
+                () -> assertNull(persistedSale.getServiceRecord()),
+                () -> assertEquals(SaleCompositionFilter.SOLO_PRODUCTOS, persistedSale.getSaleComposition())
+        );
+
+        SaleInfoDTO saleInfoDTO = service.getSaleList().getFirst();
+
+        assertEquals("Sin empleado", saleInfoDTO.getEmployeeFirstName());
+        assertEquals("Sin servicio / Venta de productos", saleInfoDTO.getBarberServiceName());
     }
 
     @Test
     @DisplayName("Dada una venta existente, al borrarla, entonces restaura stock y la elimina")
     void givenExistingSale_WhenDeletingSale_ThenRestoresStockAndDeletes() {
 
-    }
+        Product secondProduct = buildValidProduct();
 
-    @Test
-    @DisplayName("Dada una venta con items, al borrarla, entonces restaura stock de todos los items")
-    void givenSaleWithItems_WhenDeletingSale_ThenRestoresStockFromAllItems() {
+        secondProduct.setProductID(null);
+        secondProduct.setName("Pomada mate");
+        secondProduct.setCurrentStockLevel(80);
 
+        productRepository.save(secondProduct);
+
+        Product firstProduct = productRepository.findById(product.getProductID()).orElseThrow();
+
+        Integer firstProductStockBeforeSale = firstProduct.getCurrentStockLevel();
+        Integer secondProductStockBeforeSale = secondProduct.getCurrentStockLevel();
+
+        creationDTO = buildValidSaleCreationDTO(
+                client.getClientID(),
+                employee.getEmployeeID(),
+                barberService.getBarbershopServiceID(),
+                paymentMethod.getPaymentMethodID(),
+                List.of(
+                        new ProductItemDTO(product.getProductID(), 5),
+                        new ProductItemDTO(secondProduct.getProductID(), 10)
+                )
+        );
+
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        service.registerNewSale(creationDTO);
+
+        assertAll(
+                () -> assertEquals(1, service.getSaleList().size()),
+                () -> assertEquals(firstProductStockBeforeSale - 5, productRepository.findById(product.getProductID()).orElseThrow().getCurrentStockLevel()),
+                () -> assertEquals(secondProductStockBeforeSale - 10, productRepository.findById(secondProduct.getProductID()).orElseThrow().getCurrentStockLevel())
+        );
+
+        Sale saleToDelete = getFirstEntityOnRepoList();
+
+        service.deleteSale(saleToDelete.getSaleID());
+
+        assertAll(
+                () -> assertEquals(firstProductStockBeforeSale, productRepository.findById(product.getProductID()).orElseThrow().getCurrentStockLevel()),
+                () -> assertEquals(secondProductStockBeforeSale, productRepository.findById(secondProduct.getProductID()).orElseThrow().getCurrentStockLevel()),
+                () -> assertNull(saleToDelete.getServiceRecord()),
+                this::assertEntityTableIsEmpty
+        );
     }
 
     @Test
     @DisplayName("Dada una venta sin items, al borrarla, entonces se completa sin error")
     void givenSaleWithNullItems_WhenDeletingSale_ThenSucceedsWithoutError() {
 
+        creationDTO = buildValidSaleCreationDTO(
+                client.getClientID(),
+                employee.getEmployeeID(),
+                barberService.getBarbershopServiceID(),
+                paymentMethod.getPaymentMethodID(),
+                null
+        );
+
+        creationDTO.setDateAndTime(LocalDateTime.now());
+
+        assertDoesNotThrow(() -> service.registerNewSale(creationDTO));
+
+        Sale persistedSale = getFirstEntityOnRepoList();
+
+        assertAll(
+                () -> assertTrue(persistedSale.getItems().isEmpty()),
+                () -> assertNotNull(persistedSale.getServiceRecord()),
+                () -> assertEquals(SaleCompositionFilter.SOLO_SERVICIO, persistedSale.getSaleComposition())
+        );
+
+        service.deleteSale(persistedSale.getSaleID());
+
+        assertAll(
+                () -> assertNull(persistedSale.getServiceRecord()),
+                () -> assertEquals(0, service.getSaleList().size())
+        );
     }
 
     @Test
