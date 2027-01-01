@@ -102,6 +102,8 @@ public class SaleServiceImpl implements SaleService {
 
         restoreStockFromSaleItemList(saleOnDB);
 
+        saleOnDB.setServiceRecord(null);
+
         saveWithConcurrencyHandling(() -> {
                     saleRepository.delete(saleOnDB);
                     saleRepository.flush();
