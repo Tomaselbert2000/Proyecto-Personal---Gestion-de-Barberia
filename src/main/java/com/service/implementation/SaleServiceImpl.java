@@ -333,14 +333,19 @@ public class SaleServiceImpl implements SaleService {
 
     private void validateNoDuplicatedProductsInSale(SaleCreationDTO saleDto) {
 
-        List<Long> productIDs = saleDto.getProductsDetail().stream().map(ProductItemDTO::getProductID).toList();
+        List<Long> productIDs = getProductItemsListSafely(saleDto).stream().map(ProductItemDTO::getProductID).toList();
 
         if (productIDs.size() != productIDs.stream().distinct().count()) throw new DuplicatedProductInSaleException();
     }
 
+    private List<ProductItemDTO> getProductItemsListSafely(SaleCreationDTO saleDto) {
+
+        return saleDto.getProductsDetail() == null ? List.of() : saleDto.getProductsDetail();
+    }
+
     private List<Long> generateProductIDsList(SaleCreationDTO saleDto) {
 
-        return saleDto.getProductsDetail().stream().map(ProductItemDTO::getProductID).distinct().toList();
+        return getProductItemsListSafely(saleDto).stream().map(ProductItemDTO::getProductID).distinct().toList();
     }
 
     private List<Product> loadProductListFromIdList(List<Long> productIDs) {
@@ -360,7 +365,7 @@ public class SaleServiceImpl implements SaleService {
 
     private void loadSaleItemListFromDTO(List<SaleItem> saleItemList, SaleCreationDTO saleDto, Map<Long, Product> productMap) {
 
-        saleDto.getProductsDetail().forEach(itemDTO -> {
+        getProductItemsListSafely(saleDto).forEach(itemDTO -> {
                     Product product = productMap.get(itemDTO.getProductID());
                     updateStockWithValidation(product, itemDTO, saleItemList);
                 }
